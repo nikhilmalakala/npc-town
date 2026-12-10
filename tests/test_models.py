@@ -4,6 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.schemas import (
+    CustomAttribute,
     DisclosureRule,
     DynamicState,
     KnowledgeProfile,
@@ -207,5 +208,84 @@ def test_private_chain_of_thought_field_rejected() -> None:
         NPCCreate(
             identity=_base_identity(),
             chain_of_thought="hidden private reasoning",  # type: ignore[call-arg]
+        )
+
+
+def test_flexible_custom_attributes_types_and_validation() -> None:
+    attrs = [
+        CustomAttribute(
+            name="Luck",
+            category="fortune",
+            description="Modifier affecting probability-based events.",
+            attribute_type="numeric",
+            value=14,
+            min_value=-20,
+            max_value=20,
+        ),
+        CustomAttribute(
+            name="Night Vision",
+            category="physical",
+            description="Can perceive clearly in low-light environments.",
+            attribute_type="boolean",
+            value=True,
+        ),
+        CustomAttribute(
+            name="Temperament",
+            category="emotional",
+            description="Baseline emotional reactivity category.",
+            attribute_type="categorical",
+            value="Stoic",
+            options=["Stoic", "Volatile", "Melancholic"],
+        ),
+        CustomAttribute(
+            name="Speech Catchphrase",
+            category="social",
+            description="Signature phrase used during negotiations.",
+            attribute_type="text",
+            value="Every ledger balances eventually.",
+        ),
+    ]
+    npc = NPCCreate(identity=_base_identity(), custom_attributes=attrs)
+    assert len(npc.custom_attributes) == 4
+    assert npc.custom_attributes[0].min_value == -20
+
+    # Out of custom bounds -> rejected
+    with pytest.raises(ValidationError):
+        CustomAttribute(
+            name="Luck",
+            category="fortune",
+            attribute_type="numeric",
+            value=25,
+            min_value=-20,
+            max_value=20,
+        )
+
+    # Boolean given string -> rejected
+    with pytest.raises(ValidationError):
+        CustomAttribute(
+            name="Night Vision",
+            category="physical",
+            attribute_type="boolean",
+            value="yes",
+        )
+
+    # Categorical value outside options -> rejected
+    with pytest.raises(ValidationError):
+        CustomAttribute(
+            name="Temperament",
+            category="emotional",
+            attribute_type="categorical",
+            value="Chaotic",
+            options=["Stoic", "Volatile"],
+        )
+
+    # Duplicate category + name -> rejected
+    with pytest.raises(ValidationError):
+        NPCCreate(
+            identity=_base_identity(),
+            custom_attributes=[
+                CustomAttribute(name="Luck", category="fortune", attribute_type="numeric", value=5),
+                CustomAttribute(name="luck", category="Fortune", attribute_type="numeric", value=8),
+            ],
         )
 

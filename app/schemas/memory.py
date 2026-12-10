@@ -55,3 +55,16 @@ class MemoryAppendRequest(StrictBaseModel):
     memory_type: MemoryBucket
     entry: MemoryEntry
 
+
+class MemoryUpdate(StrictBaseModel):
+    """Partial update payload for editing an existing NPC memory entry."""
+
+    memory_type: MemoryBucket | None = None
+    summary: NonEmptyStr | None = None
+    details: OptionalText | None = None
+    importance: Score0To100 | None = None
+    emotional_valence: SignedScore100 | None = None
+    involved_npc_ids: StringList | None = None
+    location: OptionalText | None = None
+    tags: StringList | None = None
+

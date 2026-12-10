@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes.health import router as health_router
@@ -34,6 +35,14 @@ def create_app(*, initialize_db: bool = True) -> FastAPI:
             "Universal Autonomous NPC Intelligence Engine."
         ),
         lifespan=lifespan if initialize_db else None,
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.cors_origins),
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
 
     @app.exception_handler(NPCNotFoundError)

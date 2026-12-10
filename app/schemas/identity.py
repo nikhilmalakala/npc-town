@@ -34,6 +34,30 @@ class NPCIdentity(StrictBaseModel):
         default="",
         description="Extended narrative history of the character.",
     )
+    character_description: OptionalText = Field(
+        default="",
+        description="General overview and defining description of the character.",
+    )
+    childhood_upbringing: OptionalText = Field(
+        default="",
+        description="Formative childhood environment and upbringing.",
+    )
+    family_and_important_people: OptionalText = Field(
+        default="",
+        description="Key family members, mentors, allies, or formative figures.",
+    )
+    past_experiences: OptionalText = Field(
+        default="",
+        description="Notable past experiences shaping the character's worldview.",
+    )
+    important_life_events: OptionalText = Field(
+        default="",
+        description="Defining turning points or life milestones.",
+    )
+    ambitions_and_motivations: OptionalText = Field(
+        default="",
+        description="Long-form narrative summary of core ambitions and motivations.",
+    )
 
 
 class NPCIdentityUpdate(StrictBaseModel):
@@ -64,4 +88,28 @@ class NPCIdentityUpdate(StrictBaseModel):
     backstory: OptionalText = Field(
         default="",
         description="Extended narrative history of the character.",
+    )
+    character_description: OptionalText = Field(
+        default="",
+        description="General overview and defining description of the character.",
+    )
+    childhood_upbringing: OptionalText = Field(
+        default="",
+        description="Formative childhood environment and upbringing.",
+    )
+    family_and_important_people: OptionalText = Field(
+        default="",
+        description="Key family members, mentors, allies, or formative figures.",
+    )
+    past_experiences: OptionalText = Field(
+        default="",
+        description="Notable past experiences shaping the character's worldview.",
+    )
+    important_life_events: OptionalText = Field(
+        default="",
+        description="Defining turning points or life milestones.",
+    )
+    ambitions_and_motivations: OptionalText = Field(
+        default="",
+        description="Long-form narrative summary of core ambitions and motivations.",
     )

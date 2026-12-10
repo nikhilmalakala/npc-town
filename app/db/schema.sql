@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS npcs (
     knowledge JSONB NOT NULL,
     behaviour JSONB NOT NULL,
     goals JSONB NOT NULL,
+    narrative JSONB NOT NULL DEFAULT '{}'::jsonb,
+    custom_attributes JSONB NOT NULL DEFAULT '[]'::jsonb,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     last_updated TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     is_active BOOLEAN NOT NULL DEFAULT TRUE

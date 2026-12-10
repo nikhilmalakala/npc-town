@@ -48,6 +48,8 @@ class NPCRecord(Base):
     knowledge: Mapped[dict] = mapped_column(JSONBCompat, nullable=False)
     behaviour: Mapped[dict] = mapped_column(JSONBCompat, nullable=False)
     goals: Mapped[dict] = mapped_column(JSONBCompat, nullable=False)
+    narrative: Mapped[dict] = mapped_column(JSONBCompat, nullable=False, default=dict)
+    custom_attributes: Mapped[list] = mapped_column(JSONBCompat, nullable=False, default=list)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

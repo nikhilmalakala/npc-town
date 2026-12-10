@@ -10,6 +10,7 @@ from app.schemas import (
     MemoryAppendRequest,
     MemoryEntry,
     MemoryStore,
+    MemoryUpdate,
     NPCCharacter,
     NPCCreate,
     NPCDeleteResponse,
@@ -145,6 +146,38 @@ def append_npc_memory(
 ) -> MemoryEntry:
     """Append a new memory entry to a specific NPC memory bucket."""
     return repo.append_memory(npc_id, request.memory_type, request.entry)
+
+
+@router.patch(
+    "/{npc_id}/memory/{memory_id}",
+    response_model=MemoryEntry,
+    status_code=status.HTTP_200_OK,
+    summary="Update a memory entry",
+)
+def update_npc_memory(
+    npc_id: str,
+    memory_id: str,
+    patch: MemoryUpdate,
+    repo: NPCRepository = Depends(get_npc_repository),
+) -> MemoryEntry:
+    """Partially update an existing memory entry for an NPC."""
+    return repo.update_memory(npc_id, memory_id, patch)
+
+
+@router.delete(
+    "/{npc_id}/memory/{memory_id}",
+    response_model=NPCDeleteResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Delete a memory entry",
+)
+def delete_npc_memory(
+    npc_id: str,
+    memory_id: str,
+    repo: NPCRepository = Depends(get_npc_repository),
+) -> NPCDeleteResponse:
+    """Delete a specific memory entry from an NPC."""
+    repo.delete_memory(npc_id, memory_id)
+    return NPCDeleteResponse(detail="Memory entry deleted successfully.", id=memory_id)
 
 
 @router.get(

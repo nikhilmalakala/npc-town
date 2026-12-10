@@ -16,6 +16,7 @@ from app.db.models import (
 )
 from app.schemas import (
     BehaviourProfile,
+    CustomAttribute,
     DynamicState,
     DynamicStateUpdate,
     GoalsProfile,
@@ -23,6 +24,7 @@ from app.schemas import (
     MemoryBucket,
     MemoryEntry,
     MemoryStore,
+    MemoryUpdate,
     NPCCharacter,
     NPCCreate,
     NPCIdentity,
@@ -67,8 +69,21 @@ def _age_to_number(age: float) -> int | float:
     return int(age) if float(age).is_integer() else age
 
 
+def _extract_narrative(identity: NPCIdentity) -> dict[str, str]:
+    """Extract extended narrative fields stored in the NPCRecord.narrative JSON column."""
+    return {
+        "character_description": identity.character_description,
+        "childhood_upbringing": identity.childhood_upbringing,
+        "family_and_important_people": identity.family_and_important_people,
+        "past_experiences": identity.past_experiences,
+        "important_life_events": identity.important_life_events,
+        "ambitions_and_motivations": identity.ambitions_and_motivations,
+    }
+
+
 def _record_to_schema(record: NPCRecord) -> NPCCharacter:
     """Convert an ORM NPCRecord (with loaded relations) into an NPCCharacter schema."""
+    narrative = record.narrative or {}
     identity = NPCIdentity(
         id=record.id,
         name=record.name,
@@ -78,6 +93,12 @@ def _record_to_schema(record: NPCRecord) -> NPCCharacter:
         role=record.role,
         background=record.background,
         backstory=record.backstory,
+        character_description=narrative.get("character_description", ""),
+        childhood_upbringing=narrative.get("childhood_upbringing", ""),
+        family_and_important_people=narrative.get("family_and_important_people", ""),
+        past_experiences=narrative.get("past_experiences", ""),
+        important_life_events=narrative.get("important_life_events", ""),
+        ambitions_and_motivations=narrative.get("ambitions_and_motivations", ""),
     )
 
     state_rec = record.dynamic_state
@@ -133,6 +154,10 @@ def _record_to_schema(record: NPCRecord) -> NPCCharacter:
         is_active=record.is_active,
     )
 
+    custom_attributes = [
+        CustomAttribute.model_validate(item) for item in (record.custom_attributes or [])
+    ]
+
     return NPCCharacter(
         identity=identity,
         personality=PersonalityProfile.model_validate(record.personality),
@@ -140,6 +165,7 @@ def _record_to_schema(record: NPCRecord) -> NPCCharacter:
         knowledge=KnowledgeProfile.model_validate(record.knowledge),
         behaviour=BehaviourProfile.model_validate(record.behaviour),
         goals=GoalsProfile.model_validate(record.goals),
+        custom_attributes=custom_attributes,
         dynamic_state=dynamic_state,
         memory=MemoryStore(**buckets),
         relationships=relationships,
@@ -241,6 +267,8 @@ class NPCRepository:
             knowledge=payload.knowledge.model_dump(mode="json"),
             behaviour=payload.behaviour.model_dump(mode="json"),
             goals=payload.goals.model_dump(mode="json"),
+            narrative=_extract_narrative(payload.identity),
+            custom_attributes=[attr.model_dump(mode="json") for attr in payload.custom_attributes],
             created_at=now,
             last_updated=now,
             is_active=is_active,
@@ -328,6 +356,17 @@ class NPCRepository:
         record.knowledge = payload.knowledge.model_dump(mode="json")
         record.behaviour = payload.behaviour.model_dump(mode="json")
         record.goals = payload.goals.model_dump(mode="json")
+        record.narrative = {
+            "character_description": payload.identity.character_description,
+            "childhood_upbringing": payload.identity.childhood_upbringing,
+            "family_and_important_people": payload.identity.family_and_important_people,
+            "past_experiences": payload.identity.past_experiences,
+            "important_life_events": payload.identity.important_life_events,
+            "ambitions_and_motivations": payload.identity.ambitions_and_motivations,
+        }
+        record.custom_attributes = [
+            attr.model_dump(mode="json") for attr in payload.custom_attributes
+        ]
         record.last_updated = now
         if payload.metadata is not None:
             record.is_active = payload.metadata.is_active
@@ -426,6 +465,62 @@ class NPCRepository:
             raise NPCConflictError(f"Memory entry id '{entry.id}' already exists.") from exc
 
         return entry
+
+    def update_memory(
+        self,
+        npc_id: str,
+        memory_id: str,
+        patch: MemoryUpdate,
+    ) -> MemoryEntry:
+        """Partially update an existing NPC memory entry."""
+        record = self._get_record_or_raise(npc_id)
+        mem_record = self.db.scalar(
+            select(NPCMemoryRecord).where(
+                NPCMemoryRecord.id == memory_id,
+                NPCMemoryRecord.npc_id == npc_id,
+            )
+        )
+        if mem_record is None:
+            raise NPCNotFoundError(f"Memory '{memory_id}' not found for NPC '{npc_id}'.")
+
+        updates = patch.model_dump(exclude_unset=True)
+        for field_name, field_value in updates.items():
+            if field_value is not None:
+                if field_name in ("importance", "emotional_valence"):
+                    setattr(mem_record, field_name, float(field_value))
+                else:
+                    setattr(mem_record, field_name, field_value)
+
+        record.last_updated = utc_now()
+        self.db.commit()
+
+        return MemoryEntry(
+            id=mem_record.id,
+            summary=mem_record.summary,
+            details=mem_record.details,
+            importance=mem_record.importance,
+            emotional_valence=mem_record.emotional_valence,
+            timestamp=_ensure_utc(mem_record.timestamp),
+            involved_npc_ids=list(mem_record.involved_npc_ids),
+            location=mem_record.location,
+            tags=list(mem_record.tags),
+        )
+
+    def delete_memory(self, npc_id: str, memory_id: str) -> None:
+        """Delete a specific memory entry from an NPC."""
+        record = self._get_record_or_raise(npc_id)
+        mem_record = self.db.scalar(
+            select(NPCMemoryRecord).where(
+                NPCMemoryRecord.id == memory_id,
+                NPCMemoryRecord.npc_id == npc_id,
+            )
+        )
+        if mem_record is None:
+            raise NPCNotFoundError(f"Memory '{memory_id}' not found for NPC '{npc_id}'.")
+
+        self.db.delete(mem_record)
+        record.last_updated = utc_now()
+        self.db.commit()
 
     def get_relationships(self, npc_id: str) -> list[Relationship]:
         """Retrieve all relationships belonging to an NPC."""

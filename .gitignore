@@ -16,3 +16,11 @@ venv/
 .vscode/
 .idea/
 
+# Frontend / Node
+node_modules/
+dist/
+.vite/
+*.local
+*.tsbuildinfo
+
+

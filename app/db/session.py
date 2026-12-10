@@ -2,7 +2,7 @@
 
 from collections.abc import Generator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -34,10 +34,26 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expi
 
 
 def init_db(target_engine: Engine | None = None) -> None:
-    """Create database tables if they do not exist."""
+    """Create database tables if they do not exist and apply additive column migrations."""
     import app.db.models  # noqa: F401 - ensure ORM models are registered on Base.metadata
 
-    Base.metadata.create_all(bind=target_engine or engine)
+    active_engine = target_engine or engine
+    Base.metadata.create_all(bind=active_engine)
+
+    # Ensure pre-existing SQLite/PostgreSQL tables gain new additive JSON columns cleanly.
+    inspector = inspect(active_engine)
+    if "npcs" in inspector.get_table_names():
+        existing_cols = {col["name"] for col in inspector.get_columns("npcs")}
+        is_sqlite = active_engine.dialect.name == "sqlite"
+        with active_engine.begin() as conn:
+            if "narrative" not in existing_cols:
+                default_expr = "'{}'" if is_sqlite else "'{}'::jsonb"
+                col_type = "JSON" if is_sqlite else "JSONB"
+                conn.execute(text(f"ALTER TABLE npcs ADD COLUMN narrative {col_type} NOT NULL DEFAULT {default_expr}"))
+            if "custom_attributes" not in existing_cols:
+                default_expr = "'[]'" if is_sqlite else "'[]'::jsonb"
+                col_type = "JSON" if is_sqlite else "JSONB"
+                conn.execute(text(f"ALTER TABLE npcs ADD COLUMN custom_attributes {col_type} NOT NULL DEFAULT {default_expr}"))
 
 
 def get_db() -> Generator[Session, None, None]:
