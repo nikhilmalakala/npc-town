@@ -5,6 +5,7 @@ import {
   Cpu,
   LayoutDashboard,
   Menu,
+  MessageSquare,
   Network,
   PanelLeftClose,
   PanelLeftOpen,
@@ -33,6 +34,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/npcs", label: "NPC Characters", icon: Users },
   { to: "/create", label: "Create Character", icon: PlusSquare },
+  { to: "/chat", label: "NPC Chat", icon: MessageSquare },
   { to: "/memories", label: "Memory Explorer", icon: BrainCircuit },
   { to: "/relationships", label: "Relationships", icon: Network },
   { to: "/settings", label: "Settings", icon: Settings },
@@ -73,6 +75,12 @@ function derivePageMeta(pathname: string): { title: string; subtitle: string } {
     return {
       title: "Memory Explorer",
       subtitle: "Inspect, add, edit, and organize episodic and learned NPC memories",
+    };
+  }
+  if (pathname.startsWith("/chat")) {
+    return {
+      title: "NPC Chat",
+      subtitle: "Character-conditioned conversations with memory, knowledge, and context inspection",
     };
   }
   if (pathname.startsWith("/relationships")) {

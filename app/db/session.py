@@ -35,6 +35,7 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expi
 
 def init_db(target_engine: Engine | None = None) -> None:
     """Create database tables if they do not exist and apply additive column migrations."""
+    import app.chat.models  # noqa: F401 - ensure chat ORM models are registered on Base.metadata
     import app.db.models  # noqa: F401 - ensure ORM models are registered on Base.metadata
 
     active_engine = target_engine or engine

@@ -4,6 +4,7 @@ import {
   Activity,
   ArrowLeft,
   Edit3,
+  MessageSquare,
   Plus,
   RotateCcw,
   Save,
@@ -333,6 +334,13 @@ export const CharacterDetailsPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
+          <Link
+            to={`/chat/${encodeURIComponent(npc.identity.id)}`}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20"
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            Chat with NPC
+          </Link>
           <Link
             to={`/npcs/${encodeURIComponent(npc.identity.id)}/edit`}
             className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-500"

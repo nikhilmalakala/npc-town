@@ -11,6 +11,7 @@ import { CharacterDetailsPage } from "./pages/CharacterDetails/CharacterDetailsP
 import { MemoryExplorerPage } from "./pages/MemoryExplorer/MemoryExplorerPage";
 import { RelationshipsPage } from "./pages/Relationships/RelationshipsPage";
 import { SettingsPage } from "./pages/Settings/SettingsPage";
+import { NPCChatPage } from "./pages/Chat/NPCChatPage";
 
 const AppRoutes: React.FC = () => {
   const { status, health, error, lastChecked, checkNow } = useBackendHealth();
@@ -31,6 +32,8 @@ const AppRoutes: React.FC = () => {
         <Route path="/create" element={<CreateCharacterPage />} />
         <Route path="/npcs/:npcId" element={<CharacterDetailsPage />} />
         <Route path="/npcs/:npcId/edit" element={<EditCharacterPage />} />
+        <Route path="/chat" element={<NPCChatPage />} />
+        <Route path="/chat/:npcId" element={<NPCChatPage />} />
         <Route path="/memories" element={<MemoryExplorerPage />} />
         <Route path="/relationships" element={<RelationshipsPage />} />
         <Route

@@ -275,3 +275,84 @@ export interface DeleteResponse {
   id: string;
 }
 
+export type SenderType = "player" | "npc" | "system";
+export type ResponseLengthOption = "concise" | "balanced" | "detailed";
+export type MemoryUsageOption = "off" | "minimal" | "balanced" | "deep";
+export type CharacterConsistencyOption = "flexible" | "balanced" | "strict";
+
+export interface ConversationSettings {
+  creativity: number;
+  response_length: ResponseLengthOption;
+  memory_usage: MemoryUsageOption;
+  character_consistency: CharacterConsistencyOption;
+}
+
+export interface ConversationSummary {
+  id: string;
+  npc_id: string;
+  title: string;
+  settings: ConversationSettings;
+  created_at: string;
+  updated_at: string;
+  message_count: number;
+}
+
+export interface DecisionSummary {
+  tone: string;
+  behavioral_stance: string;
+  knowledge_used: string[];
+  knowledge_withheld: string[];
+  uncertainty_acknowledged: boolean;
+  goals_considered: string[];
+  emotional_shift: Record<string, unknown>;
+}
+
+export interface CharacterContextSnapshot {
+  npc_id: string;
+  npc_name: string;
+  personality_attributes_used: Record<string, unknown>;
+  custom_attributes_used: Array<Record<string, unknown>>;
+  relevant_knowledge: Record<string, unknown>;
+  relevant_memories: Array<Record<string, unknown>>;
+  current_emotional_state: Record<string, unknown>;
+  relevant_relationships: Array<Record<string, unknown>>;
+  influencing_goals: Array<Record<string, unknown>>;
+  generation_settings: Record<string, unknown>;
+  decision_summary: DecisionSummary;
+}
+
+export interface ChatMessage {
+  id: string;
+  conversation_id: string;
+  sender_type: SenderType;
+  content: string;
+  timestamp: string;
+  metadata: {
+    context_inspector?: CharacterContextSnapshot;
+    provider?: string;
+    model?: string;
+    [key: string]: unknown;
+  };
+}
+
+export interface ConversationDetail extends ConversationSummary {
+  messages: ChatMessage[];
+}
+
+export interface SendMessageResponse {
+  conversation_id: string;
+  player_message: ChatMessage;
+  npc_message: ChatMessage;
+  context_inspector: CharacterContextSnapshot;
+  memory_stored: Record<string, unknown> | null;
+  generated_at: string;
+}
+
+export interface LLMStatusResponse {
+  configured: boolean;
+  provider: string | null;
+  model: string | null;
+  base_url_configured: boolean;
+  detail: string;
+}
+

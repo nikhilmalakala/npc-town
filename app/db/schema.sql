@@ -77,3 +77,27 @@ CREATE INDEX IF NOT EXISTS ix_npc_relationships_npc_id ON npc_relationships (npc
 CREATE INDEX IF NOT EXISTS ix_npc_relationships_target_npc_id ON npc_relationships (target_npc_id);
 CREATE INDEX IF NOT EXISTS ix_npc_relationships_pair ON npc_relationships (npc_id, target_npc_id);
 
+CREATE TABLE IF NOT EXISTS npc_conversations (
+    id VARCHAR(128) PRIMARY KEY,
+    npc_id VARCHAR(128) NOT NULL REFERENCES npcs(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    settings JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS ix_npc_conversations_npc_id ON npc_conversations (npc_id);
+
+CREATE TABLE IF NOT EXISTS npc_chat_messages (
+    id VARCHAR(128) PRIMARY KEY,
+    conversation_id VARCHAR(128) NOT NULL REFERENCES npc_conversations(id) ON DELETE CASCADE,
+    sender_type VARCHAR(32) NOT NULL CHECK (sender_type IN ('player', 'npc', 'system')),
+    content TEXT NOT NULL,
+    sequence_number INTEGER NOT NULL DEFAULT 1,
+    timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    metadata JSONB NOT NULL DEFAULT '{}'::jsonb
+);
+
+CREATE INDEX IF NOT EXISTS ix_npc_chat_messages_conversation_id ON npc_chat_messages (conversation_id);
+CREATE INDEX IF NOT EXISTS ix_chat_messages_conv_seq ON npc_chat_messages (conversation_id, sequence_number);
+

@@ -7,8 +7,16 @@ from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.routes.chat import router as chat_router
 from app.api.routes.health import router as health_router
 from app.api.routes.npcs import router as npcs_router
+from app.chat.conversation_service import ConversationNotFoundError
+from app.chat.response_generator import (
+    LLMConfigurationError,
+    LLMProviderError,
+    LLMRateLimitError,
+    LLMTimeoutError,
+)
 from app.core.config import settings
 from app.db.session import init_db
 from app.repositories import (
@@ -66,8 +74,52 @@ def create_app(*, initialize_db: bool = True) -> FastAPI:
             content={"detail": str(exc)},
         )
 
+    @app.exception_handler(ConversationNotFoundError)
+    async def handle_conversation_not_found(
+        _request: Request, exc: ConversationNotFoundError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content={"detail": str(exc)},
+        )
+
+    @app.exception_handler(LLMConfigurationError)
+    async def handle_llm_not_configured(
+        _request: Request, exc: LLMConfigurationError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"detail": str(exc)},
+        )
+
+    @app.exception_handler(LLMRateLimitError)
+    async def handle_llm_rate_limit(
+        _request: Request, exc: LLMRateLimitError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            content={"detail": str(exc)},
+        )
+
+    @app.exception_handler(LLMTimeoutError)
+    async def handle_llm_timeout(_request: Request, exc: LLMTimeoutError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            content={"detail": str(exc)},
+        )
+
+    @app.exception_handler(LLMProviderError)
+    async def handle_llm_provider_error(
+        _request: Request, exc: LLMProviderError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            content={"detail": str(exc)},
+        )
+
     app.include_router(health_router)
     app.include_router(npcs_router)
+    app.include_router(chat_router)
     return app
 
 

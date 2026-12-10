@@ -1,9 +1,10 @@
-import React, { useState } from "react";
-import { CheckCircle2, RefreshCw, RotateCcw, Server, XCircle } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { CheckCircle2, Cpu, RefreshCw, RotateCcw, Server, XCircle } from "lucide-react";
 import { ConnectionState } from "../../hooks/useBackendHealth";
 import { useToast } from "../../hooks/useToast";
 import { getConfiguredApiBaseUrl, setConfiguredApiBaseUrl } from "../../services/api";
-import { HealthResponse } from "../../types/npc";
+import { chatService } from "../../services/chatService";
+import { HealthResponse, LLMStatusResponse } from "../../types/npc";
 
 interface SettingsPageProps {
   connectionStatus: ConnectionState;
@@ -22,7 +23,15 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 }) => {
   const [apiUrl, setApiUrl] = useState(() => getConfiguredApiBaseUrl());
   const [testing, setTesting] = useState(false);
+  const [llmStatus, setLlmStatus] = useState<LLMStatusResponse | null>(null);
   const toast = useToast();
+
+  useEffect(() => {
+    chatService
+      .getStatus()
+      .then(setLlmStatus)
+      .catch(() => setLlmStatus(null));
+  }, [connectionStatus]);
 
   const defaultEnvUrl = (
     (import.meta.env.VITE_API_BASE_URL as string | undefined) || "http://localhost:8000"
@@ -156,6 +165,42 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               <span>Last Checked</span>
               <span className="font-mono">{lastChecked.toLocaleTimeString()}</span>
             </div>
+          )}
+        </div>
+      </div>
+
+      {/* Backend LLM Provider Status (Credentials remain strictly backend-only) */}
+      <div className="rounded-xl border border-slate-800/90 bg-[#101520] p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
+            <Cpu className="h-4 w-4 text-indigo-400" />
+            LLM Intelligence Provider Status
+          </h3>
+          <span className="font-mono text-[11px] text-slate-500">GET /chat/status</span>
+        </div>
+        <div className="rounded-lg border border-slate-800 bg-[#0b0e14] p-4 text-xs space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-slate-400">Configured</span>
+            <span
+              className={
+                llmStatus?.configured ? "font-medium text-emerald-300" : "font-medium text-amber-300"
+              }
+            >
+              {llmStatus ? (llmStatus.configured ? "Yes" : "Not Configured") : "Unavailable"}
+            </span>
+          </div>
+          {llmStatus && (
+            <>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400">Provider / Model</span>
+                <span className="font-mono text-slate-200">
+                  {llmStatus.provider ?? "—"} / {llmStatus.model ?? "—"}
+                </span>
+              </div>
+              <p className="pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+                {llmStatus.detail}
+              </p>
+            </>
           )}
         </div>
       </div>
