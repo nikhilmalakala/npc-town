@@ -1,0 +1,19 @@
+[project]
+name = "universal-npc-engine"
+version = "0.1.0"
+description = "Initial NPC Character Data Model and REST API for the Universal Autonomous NPC Intelligence Engine"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.9.0",
+    "sqlalchemy>=2.0.35,<2.1.0",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2.0"]
+dev = ["pytest>=8.3.0", "httpx>=0.27.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
