@@ -1,7 +1,7 @@
 {
-  "name": "NPC Chatbot",
-  "short_name": "NPC Chatbot",
-  "description": "Create your own 2D anime character and talk to them \u2014 by text or voice. Emotions, ratings, memory and support mode, smart online talking + private offline mode.",
+  "name": "NPC Town",
+  "short_name": "NPC Town",
+  "description": "Live in a 2D RPG town with your own anime characters and talk to them \u2014 by text or voice. Emotions, ratings, memory and support mode, smart online talking + private offline mode.",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#17102b",

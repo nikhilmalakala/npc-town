@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16121f">
-<title>NPC Chatbot — Create Your Character &amp; Talk to Them</title>
+<title>NPC Town — Your Characters Live Here</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -174,15 +174,124 @@ body.voice-speaking .avatarSvg .mouthOpen{animation:talkMouth .32s ease-in-out i
 .inspCard:hover{border-color:var(--accent);transform:translateY(-1px)}
 .inspCard b{display:block;font-size:14px}.inspCard span{font-size:11.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
 .inspCard .sw{display:flex;gap:4px;margin-top:7px}.inspCard .sw i{width:16px;height:16px;border-radius:50%;display:block;border:1.5px solid rgba(0,0,0,.12)}
+/* ===== NPC Town v2 ===== */
+body{padding-bottom:64px}
+#view-town.active{display:flex;flex-direction:column;height:calc(100dvh - 64px)}
+.townHead{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1.5px solid var(--border);background:var(--card);z-index:6}
+.townHead b{font-size:16px}.townClock{font-size:12px;color:var(--muted)}
+.townWrap{position:relative;flex:1;overflow:hidden;background:#79b96a;touch-action:none}
+#townCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#minimap{position:absolute;top:10px;right:10px;width:118px;height:88px;border-radius:12px;border:2px solid rgba(255,255,255,.75);box-shadow:var(--shadow);background:#79b96a;z-index:4}
+.townTools{position:absolute;top:10px;left:10px;display:flex;gap:7px;z-index:4}
+.townTools button{background:rgba(22,16,38,.78);color:#fff;border-radius:12px;padding:8px 11px;font-weight:700;font-size:13px;backdrop-filter:blur(4px)}
+#joy{position:absolute;left:16px;bottom:16px;width:104px;height:104px;border-radius:50%;background:rgba(22,16,38,.35);border:2px solid rgba(255,255,255,.55);z-index:4;touch-action:none}
+#joyKnob{position:absolute;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:var(--shadow)}
+.townHint{position:absolute;right:12px;bottom:14px;z-index:4;background:rgba(22,16,38,.72);color:#fff;padding:8px 11px;border-radius:12px;font-size:12px;max-width:190px;line-height:1.4}
+#feedPanel{position:absolute;left:10px;right:10px;bottom:128px;max-height:38%;overflow-y:auto;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);border:1.5px solid var(--border);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);display:none;backdrop-filter:blur(8px)}
+#feedPanel.open{display:block}
+#feedPanel h4{margin:0 0 8px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.feedItem{font-size:13.5px;line-height:1.45;padding:6px 0;border-bottom:1px solid var(--border)}
+.feedItem:last-child{border-bottom:none}.feedItem .ft{color:var(--muted);font-size:11.5px}
+.bottomNav{position:fixed;left:0;right:0;bottom:0;height:64px;z-index:60;display:flex;background:var(--card);border-top:1.5px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.bottomNav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.bottomNav button .ni{font-size:20px;line-height:1}
+.bottomNav button.on{color:var(--accent)}
+#view-chat.active{height:calc(100dvh - 64px);max-height:calc(100dvh - 64px)}
+/* ===== NPC Town RPG v2.1 ===== */
+#townCanvas{image-rendering:pixelated}
+.townTools{top:108px}
+#rpgHud{position:absolute;top:10px;left:10px;z-index:5;display:flex;gap:9px;align-items:center;
+ background:rgba(22,16,38,.82);color:#fff;border:2px solid rgba(255,255,255,.55);border-radius:16px;
+ padding:8px 12px 8px 8px;backdrop-filter:blur(4px);box-shadow:var(--shadow);max-width:78vw}
+.hudFace{width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#ff7ab6,#8b7bff);
+ display:flex;align-items:center;justify-content:center;font-size:25px;border:2px solid #fff3}
+.hudMain{min-width:150px}.hudRow{display:flex;gap:9px;align-items:center;font-size:13px}
+.hudRow.small{font-size:11.5px;opacity:.92;margin-top:3px;flex-wrap:wrap}
+.hudLv{background:#ffd93d;color:#5d4030;font-weight:800;border-radius:8px;padding:1px 7px;font-size:11.5px}
+.hudBar{height:8px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden;margin-top:5px}
+.hudBar i{display:block;height:100%;background:linear-gradient(90deg,#51cf66,#ffd93d);border-radius:99px;transition:width .4s}
+.rpgBtns{position:absolute;right:12px;bottom:118px;z-index:5;display:flex;flex-direction:column;gap:9px;align-items:flex-end}
+.rpgBtns button{background:rgba(22,16,38,.82);color:#fff;border:2px solid rgba(255,255,255,.5);
+ border-radius:16px;padding:11px 14px;font-weight:800;font-size:14px;backdrop-filter:blur(4px);box-shadow:var(--shadow)}
+.rpgBtns button.on{background:#e94f92}
+#interactBtn{background:linear-gradient(145deg,#ffd93d,#ff9f43);color:#4a2c14;display:none}
+.rpgPanel{position:absolute;left:10px;right:10px;bottom:128px;max-height:46%;overflow-y:auto;z-index:6;
+ background:color-mix(in srgb,var(--card) 94%,transparent);border:2px solid var(--border);border-radius:18px;
+ padding:13px 15px;box-shadow:var(--shadow);display:none;backdrop-filter:blur(8px)}
+.rpgPanel.open{display:block}
+.rpgPanel h4{margin:0 0 8px;font-size:14px}
+.questItem{padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;line-height:1.45}
+.questItem:last-child{border-bottom:none}
+.miniBtn{margin-top:5px;background:var(--accent);color:#fff;border-radius:10px;padding:6px 12px;font-weight:700;font-size:13px}
+#dlgBox{position:absolute;left:10px;right:10px;bottom:14px;z-index:8;display:none;
+ background:rgba(24,16,44,.94);color:#fff;border:3px solid #ffd93d;border-radius:18px;
+ padding:13px 15px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+#dlgBox.open{display:block;animation:pop .22s ease both}
+.dlgTop{display:flex;gap:12px;align-items:flex-start}
+#dlgPortrait{width:62px;height:62px;border-radius:14px;overflow:hidden;background:#fff2;flex:0 0 auto;border:2px solid #ffd93d}
+#dlgPortrait svg{width:100%;height:100%}
+#dlgName{font-weight:800;color:#ffd93d;font-size:14px;margin-bottom:4px}
+#dlgText{font-size:15.5px;line-height:1.5;min-height:46px;cursor:pointer}
+#dlgChoices{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+#dlgChoices button{background:rgba(255,255,255,.13);color:#fff;border:1.5px solid rgba(255,255,255,.45);
+ border-radius:12px;padding:9px 13px;font-weight:700;font-size:13.5px}
+#dlgChoices button:active{background:#e94f92}
+@media(max-width:560px){.townHint{display:none}.hudMain{min-width:128px}}
+
 </style>
 </head>
 <body>
+<!-- NPC TOWN -->
+<section id="view-town" class="view active">
+  <div class="townHead">
+    <img src="icon.svg" alt="NPC Town RPG house logo" style="width:38px;height:38px;border-radius:10px;image-rendering:pixelated">
+    <div><b>NPC Town</b><div class="townClock" id="townClock">—</div></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" onclick="toggleFeed()" title="Live activity feed" aria-label="Activity feed">📰</button>
+    <button class="iconbtn" onclick="toggleTheme()" title="Dark / light" aria-label="Toggle theme">🌓</button>
+    <button class="iconbtn" onclick="openSettings()" title="Settings" aria-label="Settings">⚙️</button>
+  </div>
+  <div class="townWrap" id="townWrap">
+    <canvas id="townCanvas"></canvas>
+    <canvas id="minimap" width="236" height="176"></canvas>
+    <div class="townTools">
+      <button id="pauseBtn" onclick="toggleTownPause()">⏸ Pause</button>
+      <button id="speedBtn" onclick="cycleTownSpeed()">▶ 1×</button>
+      <button onclick="centerOnUser()">◎ Me</button>
+    </div>
+    <div id="rpgHud"></div>
+    <div class="rpgBtns">
+      <button id="interactBtn" onclick="rpgInteract()"></button>
+      <button onclick="togglePanel('questPanel')">📜 Quests</button>
+      <button onclick="togglePanel('bagPanel')">🎒 Bag</button>
+      <button id="runBtn">🏃 Run</button>
+    </div>
+    <div class="rpgPanel" id="questPanel"><h4>📜 Quest Log</h4><div id="questList"></div></div>
+    <div class="rpgPanel" id="bagPanel"><h4>🎒 Inventory</h4><div id="bagList"></div></div>
+    <div class="rpgPanel" id="shopPanel"><h4>🧺 Market Shop</h4><div id="shopList"></div></div>
+    <div id="feedPanel"><h4>📰 Town life — live</h4><div id="feedList"></div></div>
+    <div id="joy"><div id="joyKnob"></div></div>
+    <div class="townHint">🎮 RPG: joystick / tap to walk · hold 🏃 run · enter 🚪 buildings · tap people to talk · 📜 quests</div>
+    <div id="dlgBox">
+      <div class="dlgTop"><div id="dlgPortrait"></div>
+        <div style="min-width:0;flex:1"><div id="dlgName"></div><div id="dlgText"></div></div>
+      </div>
+      <div id="dlgChoices"></div>
+    </div>
+  </div>
+</section>
+<nav class="bottomNav" id="bottomNav">
+  <button data-nav="town" onclick="showView('town')"><span class="ni">🏘️</span>Town</button>
+  <button data-nav="home" onclick="showView('home')"><span class="ni">🎭</span>Characters</button>
+  <button data-nav="creator" onclick="openCreator()"><span class="ni">＋</span>Create</button>
+  <button data-nav="chat" onclick="openChatsList()"><span class="ni">💬</span>Chats</button>
+</nav>
 
 <!-- HOME (creator-first) -->
-<section id="view-home" class="view active"><div class="wrap">
+<section id="view-home" class="view"><div class="wrap">
   <header class="top">
-    <div class="logo">🌸</div>
-    <div><h1>NPC Chatbot</h1><div class="sub">You create the character. Then you talk to them.</div></div>
+    <img src="icon.svg" alt="NPC Town RPG house logo" style="width:42px;height:42px;border-radius:13px;image-rendering:pixelated">
+    <div><h1>NPC Town</h1><div class="sub">You create the character. Then you talk to them.</div></div>
     <div class="spacer"></div>
     <button class="iconbtn" id="themeBtn" title="Dark / light theme" aria-label="Toggle theme">☀️</button>
     <button class="iconbtn" id="settingsBtn" title="Settings" aria-label="Settings">⚙️</button>
@@ -251,7 +360,7 @@ body.voice-speaking .avatarSvg .mouthOpen{animation:talkMouth .32s ease-in-out i
 <section id="view-chat" class="view">
   <div class="scrim" id="scrim" onclick="toggleDrawer(false)"></div>
   <aside class="drawer" id="drawer">
-    <div class="row"><div class="logo" style="width:36px;height:36px;font-size:18px">🌸</div><b>NPC Chatbot</b>
+    <div class="row"><img src="icon.svg" alt="NPC Town RPG house logo" style="width:36px;height:36px;border-radius:10px;image-rendering:pixelated"><b>NPC Town</b>
       <div class="spacer"></div><button class="iconbtn" style="width:36px;height:36px" onclick="showView('home')" title="Home">⌂</button></div>
     <button class="btn" style="width:100%;margin:10px 0 4px" onclick="openCreator()">＋ Create your character</button>
     <h4>My characters</h4><div id="drawerMine"></div>
@@ -1072,7 +1181,7 @@ function brainMode(){
 function brainLabel(){const m=brainMode();return m==="key"?"🧠 Your key":m==="smart"?(Date.now()<smartCooldownUntil?"🧠 Smart (cooling down)":"🧠 Smart online"):"📴 Offline";}
 function systemPrompt(c,mem){
   const mood=(mem.moodTrend&&mem.moodTrend.length)?mem.moodTrend.slice(-6).join(","):"unknown";
-  return `You are ${c.name}, ${c.role}, a 2D anime character the user created in the NPC Chatbot app. Talk FREELY and naturally like a real friend texting — estimate the situation/environment from context (time of day: ${timeContext()}, user's recent mood signals: ${mood}, recent topics: ${(mem.topics||[]).slice(-5).join(", ")||"none yet"}) and respond to what they actually said. NEVER give a fixed/scripted line, NEVER repeat a previous reply, never reply with an unrelated greeting mid-conversation. Mirror their tone and language mix (casual slang, Hinglish or Telugu-English bits like enti/bagundi/arey/yaar/acha if they use them). Usually 1-3 short sentences, sometimes one line. Ask a natural follow-up sometimes, not always. Stay in character. Ratings 0-100: ${JSON.stringify(c.traits)}. Speaking style: ${c.style}. Backstory: ${c.backstory} Likes: ${c.likes}. Dislikes: ${c.dislikes}. Knowledge: ${c.knowledge}. User name: ${mem.userName||"unknown"}. Remembered about user: ${mem.facts.join("; ")||"none yet"}. Current emotion: ${(typeof DB!=="undefined"&&DB.emotions&&DB.emotions[c.id])||"neutral"}. ${c.supportMode?"SUPPORT MODE ON: warm non-judgmental supportive listener, reflective listening, gentle coping ideas, never diagnose; companion not therapist. If user expresses self-harm/suicidal intent: care first, encourage immediate help — India Tele-MANAS 14416 (free 24x7), emergency 112, trusted person nearby.":""} Never claim to be human. If unsure of a fact, say so honestly instead of inventing. No markdown headings, no lists unless asked.`;
+  return `You are ${c.name}, ${c.role}, a 2D anime character the user created in the NPC Town app. Talk FREELY and naturally like a real friend texting — estimate the situation/environment from context (time of day: ${timeContext()}, user's recent mood signals: ${mood}, recent topics: ${(mem.topics||[]).slice(-5).join(", ")||"none yet"}) and respond to what they actually said. NEVER give a fixed/scripted line, NEVER repeat a previous reply, never reply with an unrelated greeting mid-conversation. Mirror their tone and language mix (casual slang, Hinglish or Telugu-English bits like enti/bagundi/arey/yaar/acha if they use them). Usually 1-3 short sentences, sometimes one line. Ask a natural follow-up sometimes, not always. Stay in character. Ratings 0-100: ${JSON.stringify(c.traits)}. Speaking style: ${c.style}. Backstory: ${c.backstory} Likes: ${c.likes}. Dislikes: ${c.dislikes}. Knowledge: ${c.knowledge}. User name: ${mem.userName||"unknown"}. Remembered about user: ${mem.facts.join("; ")||"none yet"}. Current emotion: ${(typeof DB!=="undefined"&&DB.emotions&&DB.emotions[c.id])||"neutral"}. ${c.supportMode?"SUPPORT MODE ON: warm non-judgmental supportive listener, reflective listening, gentle coping ideas, never diagnose; companion not therapist. If user expresses self-harm/suicidal intent: care first, encourage immediate help — India Tele-MANAS 14416 (free 24x7), emergency 112, trusted person nearby.":""} Never claim to be human. If unsure of a fact, say so honestly instead of inventing. No markdown headings, no lists unless asked.`;
 }
 async function fetchWithTimeout(url,opts,ms){
   const ctl=(typeof AbortController!=="undefined")?new AbortController():null;
@@ -1138,9 +1247,11 @@ function applyTheme(){document.documentElement.dataset.theme=DB.theme;
 function toggleTheme(){DB.theme=DB.theme==="dark"?"light":"dark";saveDB();applyTheme();toast(DB.theme==="dark"?"🌙 Dark theme":"☀️ Light theme");}
 $("themeBtn").onclick=toggleTheme;$("themeBtn2").onclick=toggleTheme;
 function showView(v){
-  ["home","creator","chat"].forEach(x=>$("view-"+x).classList.toggle("active",x===v));
+  ["town","home","creator","chat"].forEach(x=>$("view-"+x).classList.toggle("active",x===v));
+  document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("on",b.dataset.nav===v));
   toggleDrawer(false);window.scrollTo({top:0});
   if(v==="home")renderHome();
+  if(v==="town"&&typeof syncTownAgents==="function"){syncTownAgents();renderFeed();}
 }
 function toggleDrawer(open){$("drawer").classList.toggle("open",!!open);$("scrim").classList.toggle("open",!!open);}
 /* ---- home: mine first, demos secondary ---- */
@@ -1310,7 +1421,7 @@ $("saveCharBtn").onclick=()=>{
   const wasPreset=draft.preset; draft.preset=false; delete draft._sync;
   if(editingId){const i=DB.characters.findIndex(c=>c.id===editingId);if(i>=0)DB.characters[i]=draft;}
   else DB.characters.unshift(draft);
-  saveDB();toast(wasPreset?"💾 Now "+draft.name+" is yours":"💾 Saved "+draft.name+" — say hello!");openChat(draft.id);
+  saveDB();if(typeof syncTownAgents==="function")syncTownAgents();toast("🏘️ "+draft.name+" moved into NPC Town! Tap them there to chat.");showView("town");
 };
 /* ---- chat ---- */
 const SUGGESTIONS=["yo, what's up","Who are you?","I'm feeling stressed","Tell me a joke","Help me study","What do you remember about me?","be happier","good night"];
@@ -1645,7 +1756,7 @@ function openSettings(){
   <div class="row"><button class="btn ghost small" onclick="exportBackup()">⬇ Export backup</button>
   <button class="btn ghost small" onclick="document.getElementById('importFile').click()">⬆ Import JSON</button></div>
   <h3 style="margin-top:24px">ℹ️ About</h3>
-  <p class="small muted">NPC Chatbot by <b>Nikhil Malakala</b> (CSE, Aditya University) — you create a 2D anime character and talk to them, by text or voice. Detailed anime look, emotion + ratings + memory + support mode, offline-first, installable Android app. Support features are companionship, not medical care.</p>`);
+  <p class="small muted">NPC Town by <b>Nikhil Malakala</b> (CSE, Aditya University) — you create a 2D anime character and talk to them, by text or voice. Detailed anime look, emotion + ratings + memory + support mode, offline-first, installable Android app. Support features are companionship, not medical care.</p>`);
   const pv=$("s-pitch"),rv=$("s-rate");
   if(pv)pv.addEventListener("input",()=>$("s-pitch-v").textContent=(+pv.value).toFixed(2));
   if(rv)rv.addEventListener("input",()=>$("s-rate-v").textContent=(+rv.value).toFixed(2));
@@ -1700,7 +1811,1207 @@ $("importFile").addEventListener("change",e=>{
   e.target.value="";closeModal();
 });
 /* init */
-applyTheme();renderHome();
+/* ================= NPC TOWN v2.0 (original code/art) =================
+   A living top-down town on this device: your created characters + demo
+   townsfolk walk, follow daily schedules, meet, talk, remember and build
+   relationships. Single-device simulation (no multiplayer server). */
+const TOWN_W=1600,TOWN_H=1200;
+const LOCATIONS=[
+ {id:"cafe",name:"☕ Café",x:300,y:300,w:230,h:150,roof:"#b5654d",wall:"#f3ddc2",act:"having coffee",emoji:"☕"},
+ {id:"library",name:"📚 Library",x:1300,y:290,w:240,h:160,roof:"#5b6fb5",wall:"#e6e2f5",act:"reading",emoji:"📚"},
+ {id:"market",name:"🧺 Market",x:1300,y:880,w:240,h:150,roof:"#c99a3c",wall:"#f7ecc9",act:"shopping",emoji:"🧺"},
+ {id:"home",name:"🏠 Homes",x:300,y:880,w:230,h:150,roof:"#7a5ba6",wall:"#efe3f7",act:"resting at home",emoji:"🏠"},
+ {id:"park",name:"🌳 Park",x:800,y:900,w:330,h:190,roof:"",wall:"",act:"relaxing in the park",emoji:"🌳"},
+ {id:"plaza",name:"⛲ Plaza",x:800,y:560,w:300,h:210,roof:"",wall:"",act:"hanging out at the plaza",emoji:"⛲"},
+ {id:"pond",name:"🦆 Pond",x:800,y:210,w:300,h:150,roof:"",wall:"",act:"watching the pond",emoji:"🦆"}];
+const locById=id=>LOCATIONS.find(l=>l.id===id)||LOCATIONS[5];
+const TOWNFOLK=[
+ {name:"Mika",role:"Town baker",style:"cheerful",traits:{warmth:92,humor:65,confidence:70,curiosity:55,calmness:60,happiness:88,empathy:80,energy:78,emotionIntensity:70},backstory:"Mika runs the little café bakery and remembers everyone's favourite order. She believes warm bread fixes most mornings.",likes:"baking, coffee, morning gossip, cinnamon",dislikes:"burnt toast, being late",knowledge:"baking, coffee, town news",greeting:"Morning! ☕ I'm Mika from the café. Hungry, or just here to talk?",look:{hairStyle:"bun",hairColor:"#a9744f",eyeColor:"#5a3a2a",skin:"#ffe3d3",outfit:"dress",outfitColor:"#e8a13c",accessory:"ribbon",scene:"garden"}},
+ {name:"Theo",role:"Gardener & poet",style:"gentle",traits:{warmth:80,humor:50,confidence:55,curiosity:72,calmness:90,happiness:72,empathy:85,energy:42,emotionIntensity:55},backstory:"Theo tends the park and pond, writes tiny poems on seed packets, and talks to plants like old friends.",likes:"gardening, poetry, ponds, slow mornings",dislikes:"litter, rushing, harsh words",knowledge:"plants, seasons, poetry, patience",greeting:"Oh — hello. I'm Theo. Mind the flowers, and tell me how your day is growing.",look:{hairStyle:"messy",hairColor:"#4a7c59",eyeColor:"#2f6f4f",skin:"#ffd9bd",outfit:"sweater",outfitColor:"#5da271",accessory:"flower",scene:"garden"}},
+ {name:"Luna",role:"Astronomer",style:"mysterious",traits:{warmth:60,humor:45,confidence:68,curiosity:95,calmness:82,happiness:65,empathy:70,energy:48,emotionIntensity:60},backstory:"Luna studies the stars from the library roof and keeps a notebook of constellations and dreams.",likes:"stars, telescopes, night walks, mysteries",dislikes:"cloudy nights, small talk about weather only",knowledge:"astronomy, dreams, constellations, books",greeting:"You came at a good hour. I'm Luna. The sky is about to tell a story — stay?",look:{hairStyle:"long",hairColor:"#3b4a8f",eyeColor:"#8b7bff",skin:"#fff0e6",outfit:"dress",outfitColor:"#3d348b",accessory:"starclip",scene:"starry"}},
+ {name:"Jun",role:"Street musician",style:"energetic",traits:{warmth:85,humor:88,confidence:90,curiosity:66,calmness:40,happiness:90,empathy:72,energy:95,emotionIntensity:85},backstory:"Jun plays guitar at the plaza, collects songs from travellers, and can turn any mood into a chorus.",likes:"music, crowds, dancing, street food",dislikes:"silence for too long, broken strings",knowledge:"music, songs, performing, cheering crowds",greeting:"Hey hey! 🎸 Jun here — plaza's resident soundtrack. Request a song or a story?",look:{hairStyle:"spiky",hairColor:"#12b5a5",eyeColor:"#0b7285",skin:"#ffcf9f",outfit:"jacket",outfitColor:"#1098ad",accessory:"headphones",scene:"cyber"}},
+ {name:"Priya",role:"Teacher & storyteller",style:"gentle",traits:{warmth:90,humor:60,confidence:78,curiosity:84,calmness:85,happiness:78,empathy:94,energy:58,emotionIntensity:62},backstory:"Priya teaches at the town school, runs the library story hour, and always has a book recommendation ready.",likes:"books, teaching, chai, good questions",dislikes:"giving up, unkindness",knowledge:"books, study tips, stories, learning",greeting:"Hello! I'm Priya 📚 Pull up a chair — what shall we learn or talk about today?",look:{hairStyle:"ponytail",hairColor:"#2b2340",eyeColor:"#5a3a2a",skin:"#f2c19b",outfit:"sweater",outfitColor:"#c2255c",accessory:"glasses",scene:"library"}}];
+function ensureTownFolks(){
+  let added=false;
+  TOWNFOLK.forEach(p=>{ if(!DB.characters.some(c=>c.name===p.name)){ DB.characters.push(normalizeChar(Object.assign({id:uid(),preset:true},JSON.parse(JSON.stringify(p))))); added=true; }});
+  if(added)saveDB();
+}
+function townState(){
+  if(!DB.town||typeof DB.town!=="object")DB.town={};
+  const t=DB.town;
+  t.agents=t.agents||{}; t.feed=Array.isArray(t.feed)?t.feed:[]; t.clock=(typeof t.clock==="number")?t.clock:(new Date().getHours()*60+new Date().getMinutes());
+  t.user=t.user||{x:800,y:640}; t.paused=!!t.paused; t.speed=[1,2,4].includes(t.speed)?t.speed:1;
+  return t;
+}
+let townAgents=[],townUser={x:800,y:640,tx:null,ty:null,vx:0,vy:0,walk:0,dir:1,face:"down",run:false};
+let townCam={x:800,y:600,z:0.85},townRAF=null,townLastTs=0,townSaveAt=0,townSmartAt=0;
+const spriteCache={};
+function agentRec(id){
+  const t=townState(); if(!t.agents[id])t.agents[id]={x:200+Math.random()*1200,y:200+Math.random()*800,memories:[],relations:{},activity:"wandering",loc:"plaza"};
+  const r=t.agents[id]; r.memories=Array.isArray(r.memories)?r.memories:[]; r.relations=r.relations||{}; return r;
+}
+function syncTownAgents(){
+  ensureTownFolks(); const t=townState();
+  townUser.x=t.user.x; townUser.y=t.user.y;
+  townAgents=DB.characters.slice(0,14).map((c,i)=>{
+    const r=agentRec(c.id);
+    let a=townAgents.find(x=>x.id===c.id);
+    if(!a)a={id:c.id,x:r.x,y:r.y,tx:r.x,ty:r.y,walk:Math.random()*6,dir:1,state:"idle",timer:Math.random()*4,loc:r.loc||"plaza",activity:r.activity||"wandering",bubble:"",bubbleUntil:0,partner:null,convo:null,cool:0};
+    a.c=c; return a;
+  });
+}
+function townHour(){return Math.floor(townState().clock/60)%24;}
+function townClockLabel(){const m=Math.floor(townState().clock)%1440,h=Math.floor(m/60),mm=m%60;const ap=h<12?"AM":"PM";return ((h%12)||12)+":"+String(mm).padStart(2,"0")+" "+ap;}
+function scheduleLoc(c){
+  const h=townHour(),t=c.traits||{};
+  if(h>=23||h<6)return "home";
+  if(h<9)return (t.energy>70&&Math.random()<.6)?"cafe":(Math.random()<.5?"home":"cafe");
+  if(h<12)return t.curiosity>75?"library":(Math.random()<.5?"market":"cafe");
+  if(h<15)return Math.random()<.5?"park":"plaza";
+  if(h<18)return t.energy>75?"plaza":(Math.random()<.5?"park":"library");
+  if(h<21)return Math.random()<.55?"cafe":"plaza";
+  return Math.random()<.6?"home":"park";
+}
+function feedAdd(text){
+  const t=townState(); t.feed.unshift({ts:Date.now(),clock:townClockLabel(),text}); t.feed=t.feed.slice(0,60);
+  renderFeed();
+}
+function renderFeed(){
+  const el=document.getElementById("feedList"); if(!el)return;
+  const f=townState().feed;
+  el.innerHTML=f.length?f.map(x=>`<div class="feedItem"><span class="ft">${esc(x.clock)}</span> ${esc(x.text)}</div>`).join(""):'<div class="muted small">Town is waking up… characters will meet and talk here.</div>';
+}
+function toggleFeed(){document.getElementById("feedPanel").classList.toggle("open");renderFeed();}
+function rememberTown(a,text){
+  const r=agentRec(a.id); r.memories.push({ts:Date.now(),clock:townClockLabel(),text}); r.memories=r.memories.slice(-30);
+  const mem=memoryOf(a.id); const fact="In NPC Town: "+text;
+  if(!mem.facts.includes(fact)){mem.facts.push(fact); mem.facts=mem.facts.slice(-24);}
+}
+function relationOf(a,b){const r=agentRec(a.id);return r.relations[b.id]==null?10:r.relations[b.id];}
+function bumpRelation(a,b,d){
+  [ [a,b],[b,a] ].forEach(([x,y])=>{const r=agentRec(x.id); r.relations[y.id]=clamp((r.relations[y.id]==null?10:r.relations[y.id])+d,0,100);});
+}
+const TOWN_TOPICS=["the café's new menu","a book from the library","the pond ducks","tonight's stars","a song stuck in my head","the market flowers","a dream I had","studying and big plans","the park in this light","a small kindness today","games and boss fights","rainy-day playlists"];
+function townOpener(a,b,loc){
+  const rel=relationOf(a,b), topic=pick(TOWN_TOPICS);
+  const mem=agentRec(a.id).memories.filter(m=>m.text.includes(b.c.name)).slice(-1)[0];
+  if(mem&&Math.random()<.55)return `Hey ${b.c.name}! Last time ${mem.text.replace(/^.*?: /,"").slice(0,70)}… how did that go?`;
+  if(rel>55)return pick([`${b.c.name}! My favourite person at the ${loc.name.replace(/^\S+ /,"")}. Talk to me about ${topic}?`,`There you are, ${b.c.name}. I saved you the good spot. How's your heart today?`]);
+  return pick([`Hi ${b.c.name}! ${loc.emoji} Nice seeing you here. I was just thinking about ${topic}.`,`Oh, ${b.c.name}! How's your day going? I'm ${loc.act} and could use company.`,`Hey ${b.c.name}, quick question — what's your take on ${topic}?`]);
+}
+function townLine(a,b,prev,loc,turn){
+  // Offline brain first-class; templates keep it town-aware and in character.
+  if(turn===0)return townOpener(a,b,loc);
+  const likes=(a.c.likes||"").split(",")[0].trim();
+  const rel=relationOf(a,b);
+  const pool=[
+    `That reminds me — I still love ${likes}. It makes days like this better.`,
+    `Mm, I get that. Being ${loc.act} with you is honestly the best part of my ${townHour()<12?"morning":townHour()<17?"afternoon":"evening"}.`,
+    rel>45?`You always make the town feel smaller and kinder, ${b.c.name}.`:`I'm glad we bumped into each other, ${b.c.name}.`,
+    `Tell me more? I want the full story, not the summary.`,
+    pick([`Ha! Okay that's actually funny.` ,`Wait, really? Now I'm curious.`,`That sounds like you, in the best way.`]),
+    `We should do this again tomorrow. Same place?`];
+  // Occasionally let the character's own offline reply engine answer the line.
+  if(Math.random()<.35){ try{ const r=reply(a.c,prev,memoryOf(a.id)); const txt=(r&&r.text)||r; if(typeof txt==="string"&&txt.length>2&&txt.length<220)return txt; }catch(e){} }
+  return pick(pool);
+}
+async function maybeSmartTownLine(a,b,prev,loc){
+  if(brainMode()==="offline")return null;
+  if(typeof navigator!=="undefined"&&navigator.onLine===false)return null;
+  if(Date.now()-townSmartAt<60000)return null; // respect free-tier limits
+  townSmartAt=Date.now();
+  try{
+    const hist=[{from:"me",text:`(In NPC Town at the ${loc.name}, your friend ${b.c.name} says to you:) "${prev}" Reply as ${a.c.name} in 1-2 short natural sentences, in character.`}];
+    const txt=await Promise.race([smartReply(a.c,hist,memoryOf(a.id)),new Promise((_,rej)=>setTimeout(()=>rej(new Error("slow")),9000))]);
+    return (txt&&txt.length<260)?txt:null;
+  }catch(e){return null;}
+}
+function startConversation(a,b){
+  if(a.convo||b.convo)return false;
+  const loc=locById(a.loc);
+  const convo={a:a.id,b:b.id,turn:0,max:4+Math.floor(Math.random()*3),nextAt:performance.now()+600,loc:loc.id,lines:[]};
+  a.convo=convo;b.convo=convo;a.partner=b.id;b.partner=a.id;a.state="talk";b.state="talk";
+  feedAdd(`💬 ${a.c.name} and ${b.c.name} started talking at the ${loc.name}.`);
+  return true;
+}
+async function convoStep(convo){
+  const a=townAgents.find(x=>x.id===convo.a),b=townAgents.find(x=>x.id===convo.b);
+  if(!a||!b){endConversation(convo);return;}
+  const speaker=convo.turn%2===0?a:b, other=speaker===a?b:a, loc=locById(convo.loc);
+  const prev=convo.lines.length?convo.lines[convo.lines.length-1].text:"";
+  let line=null;
+  if(convo.turn===1)line=await maybeSmartTownLine(speaker,other,prev,loc);
+  if(!line)line=townLine(speaker,other,prev,loc,convo.turn);
+  convo.lines.push({from:speaker.c.name,text:line});
+  speaker.bubble=line; speaker.bubbleUntil=performance.now()+4200;
+  feedAdd(`💬 <b>${esc(speaker.c.name)}</b> → ${esc(other.c.name)}: “${esc(line)}”`);
+  convo.turn++; convo.nextAt=performance.now()+3400;
+  if(convo.turn>=convo.max)endConversation(convo);
+}
+function endConversation(convo){
+  const a=townAgents.find(x=>x.id===convo.a),b=townAgents.find(x=>x.id===convo.b);
+  if(a&&b){
+    bumpRelation(a,b,3);
+    const topic=convo.lines.length?convo.lines[0].text.slice(0,60):"town life";
+    rememberTown(a,`talked with ${b.c.name} at the ${locById(convo.loc).name} about “${topic}…”`);
+    rememberTown(b,`talked with ${a.c.name} at the ${locById(convo.loc).name} about “${topic}…”`);
+    feedAdd(`💗 ${a.c.name} & ${b.c.name} are closer now (bond ${relationOf(a,b)}).`);
+    [a,b].forEach(x=>{x.convo=null;x.partner=null;x.state="idle";x.timer=2+Math.random()*4;x.cool=18+Math.random()*20;});
+  }
+  saveTownSoon(true);
+}
+function saveTownSoon(force){
+  const now=Date.now(); if(!force&&now-townSaveAt<4000)return; townSaveAt=now;
+  const t=townState(); t.user={x:Math.round(townUser.x),y:Math.round(townUser.y)};
+  townAgents.forEach(a=>{const r=agentRec(a.id);r.x=Math.round(a.x);r.y=Math.round(a.y);r.loc=a.loc;r.activity=a.activity;});
+  saveDB();
+}
+function townTickBase(dt){
+  const t=townState(); if(t.paused)return;
+  const sim=dt*t.speed;
+  t.clock=(t.clock+sim*0.5)%1440; // 1 real sec ≈ 30 town-sec at 1× (full day ≈ 48 min)
+  const clockEl=document.getElementById("townClock");
+  if(clockEl)clockEl.textContent=`${townClockLabel()} · ${townAgents.length} townsfolk living here · ${brainLabel()}`;
+  // user movement
+  let ux=townUser.vx,uy=townUser.vy;
+  if(townUser.tx!=null){const dx=townUser.tx-townUser.x,dy=townUser.ty-townUser.y,d=Math.hypot(dx,dy);
+    if(d<6){townUser.tx=null;}else{ux=dx/d;uy=dy/d;}}
+  if(ux||uy){const sp=190*(townUser.run?1.85:1)*sim;townUser.x=clamp(townUser.x+ux*sp,30,TOWN_W-30);townUser.y=clamp(townUser.y+uy*sp,30,TOWN_H-30);
+    townUser.walk+=sim*(townUser.run?14:9); if(ux)townUser.dir=ux>0?1:-1;
+    townUser.face=Math.abs(ux)>Math.abs(uy)?(ux>0?"right":"left"):(uy>0?"down":"up");}
+  const now=performance.now();
+  townAgents.forEach(a=>{
+    if(a.cool>0)a.cool-=sim;
+    if(a.convo){ if(a.convo.a===a.id&&now>=a.convo.nextAt&&!a.convo.busy){a.convo.busy=true;convoStep(a.convo).finally(()=>{if(a.convo)a.convo.busy=false;});} return; }
+    a.timer-=sim;
+    const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);
+    if(d>8){
+      const sp=(52+(a.c.traits.energy||50)*0.55)*sim;
+      // simple waypoint: route via plaza when crossing town
+      a.x+=dx/d*Math.min(sp,d); a.y+=dy/d*Math.min(sp,d); a.walk+=sim*8; if(dx)a.dir=dx>0?1:-1;
+      a.face=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"); a.state="walk";
+    }else{
+      a.state="idle";
+      if(a.timer<=0){
+        const locId=scheduleLoc(a.c), loc=locById(locId);
+        a.loc=locId; a.activity=loc.act;
+        if(ENTERABLE.includes(locId)){ // gather in front yard / inside when player enters
+          a.tx=clamp(loc.x+(Math.random()-.5)*(loc.w-40),40,TOWN_W-40);
+          a.ty=clamp(loc.y+loc.h/2+44+Math.random()*66,40,TOWN_H-40);
+        }else{
+          a.tx=clamp(loc.x+(Math.random()-.5)*(loc.w-70),40,TOWN_W-40);
+          a.ty=clamp(loc.y+(Math.random()-.5)*(loc.h-50)+34,40,TOWN_H-40);
+        }
+        a.timer=7+Math.random()*10;
+        if(Math.random()<.16)feedAdd(`${loc.emoji} ${a.c.name} is ${loc.act}.`);
+      }
+    }
+  });
+  // socialize: proximity + personality
+  for(let i=0;i<townAgents.length;i++)for(let j=i+1;j<townAgents.length;j++){
+    const a=townAgents[i],b=townAgents[j];
+    if(a.convo||b.convo||a.cool>0||b.cool>0)continue;
+    const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<95){
+      const sociable=((a.c.traits.energy+b.c.traits.energy)/2+(a.c.traits.warmth+b.c.traits.warmth)/2)/100;
+      if(Math.random()<sim*0.14*sociable)startConversation(a,b);
+    }
+  }
+  saveTownSoon(false);
+}
+/* ---------- rendering ---------- */
+function seededRand(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
+const TREES=(()=>{const r=seededRand(42),arr=[];for(let i=0;i<90;i++){const x=40+r()*(TOWN_W-80),y=40+r()*(TOWN_H-80);
+  if(LOCATIONS.some(l=>Math.abs(x-l.x)<l.w/2+26&&Math.abs(y-l.y)<l.h/2+26))continue; arr.push({x,y,s:.7+r()*.7});}return arr;})();
+function spriteFor(c){
+  if(spriteCache[c.id])return spriteCache[c.id];
+  const img=new Image();
+  try{img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(avatarSVG(c,"happy"));}catch(e){}
+  spriteCache[c.id]=img; return img;
+}
+function drawBuilding(ctx,l){
+  const x=l.x-l.w/2,y=l.y-l.h/2;
+  if(l.id==="park"||l.id==="plaza"||l.id==="pond"){
+    if(l.id==="pond"){ctx.fillStyle="#7ec8e3";ctx.beginPath();ctx.ellipse(l.x,l.y,l.w/2,l.h/2,0,0,7);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.5)";ctx.beginPath();ctx.ellipse(l.x-50,l.y-16,60,14,0,0,7);ctx.fill();
+      ctx.font="26px serif";ctx.fillText("🦆",l.x+30,l.y+8);ctx.fillText("🦢",l.x-90,l.y+22);}
+    if(l.id==="plaza"){ctx.fillStyle="#d9c9a8";ctx.beginPath();ctx.ellipse(l.x,l.y,l.w/2,l.h/2,0,0,7);ctx.fill();
+      ctx.fillStyle="#9fd4e8";ctx.beginPath();ctx.arc(l.x,l.y,44,0,7);ctx.fill();
+      ctx.fillStyle="#c9b48a";ctx.beginPath();ctx.arc(l.x,l.y,16,0,7);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3;
+      for(let i=0;i<6;i++){const a=i/6*Math.PI*2;ctx.beginPath();ctx.moveTo(l.x,l.y-14);ctx.quadraticCurveTo(l.x+Math.cos(a)*30,l.y-44,l.x+Math.cos(a)*40,l.y-4);ctx.stroke();}}
+    if(l.id==="park"){ctx.fillStyle="#8fce77";ctx.beginPath();ctx.ellipse(l.x,l.y,l.w/2+30,l.h/2+22,0,0,7);ctx.fill();
+      ctx.font="24px serif";ctx.fillText("🌸",l.x-110,l.y-30);ctx.fillText("🌻",l.x+96,l.y+36);ctx.fillText("🪑",l.x-24,l.y+52);}
+  }else{
+    ctx.fillStyle="rgba(0,0,0,.18)";ctx.fillRect(x+8,y+10,l.w,l.h);
+    ctx.fillStyle=l.wall;ctx.fillRect(x,y,l.w,l.h);
+    ctx.fillStyle=l.roof;ctx.beginPath();ctx.moveTo(x-14,y+6);ctx.lineTo(l.x,y-58);ctx.lineTo(x+l.w+14,y+6);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#7a5433";ctx.fillRect(l.x-19,y+l.h-58,38,58);
+    ctx.fillStyle="#ffe9a8";[-72,44].forEach(off=>{ctx.fillRect(l.x+off,y+34,34,34);ctx.strokeStyle="#7a5433";ctx.lineWidth=3;ctx.strokeRect(l.x+off,y+34,34,34);});
+    ctx.font="30px serif";ctx.textAlign="center";ctx.fillText(l.emoji,l.x,y-64);
+  }
+  ctx.font="bold 19px sans-serif";ctx.textAlign="center";
+  ctx.fillStyle="rgba(30,20,50,.72)";const label=l.name,tw=ctx.measureText(label).width+22;
+  ctx.beginPath();ctx.roundRect(l.x-tw/2,l.y+l.h/2+8,tw,28,14);ctx.fill();
+  ctx.fillStyle="#fff";ctx.fillText(label,l.x,l.y+l.h/2+28);
+}
+function drawAgent(ctx,a,isUser){
+  const c=isUser?null:a.c;
+  const bob=(a.state==="walk"||(isUser&&(townUser.vx||townUser.vy||townUser.tx!=null)))?Math.abs(Math.sin(a.walk))*4:Math.sin(performance.now()/600+(a.walk||0))*1.2;
+  const x=a.x,y=a.y-bob;
+  ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(a.x,a.y+26,20,7,0,0,7);ctx.fill();
+  const outfit=isUser?"#ff7ab6":(c.look.outfitColor||"#8b7bff");
+  // legs
+  ctx.strokeStyle="#3a3350";ctx.lineWidth=7;ctx.lineCap="round";
+  const swing=Math.sin(a.walk||0)*9;
+  ctx.beginPath();ctx.moveTo(x-6,y+8);ctx.lineTo(x-6+swing,y+26);ctx.moveTo(x+6,y+8);ctx.lineTo(x+6-swing,y+26);ctx.stroke();
+  // body
+  ctx.fillStyle=outfit;ctx.beginPath();ctx.roundRect(x-16,y-22,32,34,12);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.35)";ctx.fillRect(x-16,y-22,32,7);
+  // head: reuse the detailed SVG avatar as sprite head
+  ctx.save();ctx.beginPath();ctx.arc(x,y-40,21,0,7);ctx.clip();
+  ctx.fillStyle=isUser?"#ffe3d3":(c.look.skin||"#ffe3d3");ctx.fillRect(x-21,y-61,42,42);
+  if(!isUser){const img=spriteFor(c); if(img.complete&&img.naturalWidth)ctx.drawImage(img,82,28,136,150,x-23,y-63,46,46);}
+  else{ctx.fillStyle="#2b2340";ctx.beginPath();ctx.arc(x,y-48,20,Math.PI,0);ctx.fill();
+    ctx.fillStyle="#2b2340";ctx.beginPath();ctx.arc(x-7,y-40,2.6,0,7);ctx.arc(x+7,y-40,2.6,0,7);ctx.fill();
+    ctx.strokeStyle="#c2557a";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-34,6,.15*Math.PI,.85*Math.PI);ctx.stroke();}
+  ctx.restore();
+  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y-40,21,0,7);ctx.stroke();
+  // name
+  const name=isUser?"You":c.name;
+  ctx.font="bold 15px sans-serif";ctx.textAlign="center";
+  const tw=ctx.measureText(name).width+16;
+  ctx.fillStyle=isUser?"rgba(233,79,146,.92)":"rgba(30,20,50,.72)";
+  ctx.beginPath();ctx.roundRect(x-tw/2,y-86,tw,22,11);ctx.fill();
+  ctx.fillStyle="#fff";ctx.fillText(name,x,y-70);
+  if(!isUser&&a.state==="talk"){ctx.font="15px serif";ctx.fillText("💬",x+24,y-72);}
+  // speech bubble
+  if(!isUser&&a.bubble&&performance.now()<a.bubbleUntil){
+    ctx.font="14px sans-serif";
+    const words=a.bubble.split(" "),lines=[];let cur="";
+    words.forEach(w=>{if((cur+" "+w).length>26){lines.push(cur);cur=w;}else cur=cur?cur+" "+w:w;});if(cur)lines.push(cur);
+    const show=lines.slice(0,4),bw=Math.max(...show.map(l=>ctx.measureText(l).width))+20,bh=show.length*18+14;
+    const bx=clamp(x-bw/2,8,TOWN_W-bw-8),by=y-96-bh;
+    ctx.fillStyle="rgba(255,255,255,.96)";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,12);ctx.fill();
+    ctx.beginPath();ctx.moveTo(x-7,by+bh-2);ctx.lineTo(x+7,by+bh-2);ctx.lineTo(x,by+bh+10);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#2e2138";show.forEach((l,i)=>ctx.fillText(l,bx+bw/2,by+20+i*18));
+  }
+}
+function drawTown(){
+  const cv=document.getElementById("townCanvas"); if(!cv)return;
+  const wrap=document.getElementById("townWrap");
+  const W=wrap.clientWidth,H=wrap.clientHeight; if(!W||!H)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr;}
+  const ctx=cv.getContext("2d"); if(!ctx)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const h=townHour();
+  const night=(h>=19||h<6),dusk=(h>=17&&h<19)||(h>=6&&h<8);
+  ctx.fillStyle=night?"#2e5d43":dusk?"#6fae5e":"#7fbf6d";ctx.fillRect(0,0,W,H);
+  ctx.save();
+  ctx.translate(W/2,H/2);ctx.scale(townCam.z,townCam.z);ctx.translate(-townCam.x,-townCam.y);
+  // grass patches
+  const r=seededRand(7);ctx.fillStyle="rgba(255,255,255,.07)";
+  for(let i=0;i<60;i++){ctx.beginPath();ctx.ellipse(r()*TOWN_W,r()*TOWN_H,40+r()*90,18+r()*36,0,0,7);ctx.fill();}
+  // paths
+  ctx.strokeStyle="#e3cf9f";ctx.lineCap="round";
+  const path=(pts,w)=>{ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));ctx.stroke();};
+  path([[300,375],[800,560],[1300,365]],46);path([[300,805],[800,560],[1300,805]],46);
+  path([[800,285],[800,560],[800,805]],46);path([[415,590],[800,560],[1185,590]],40);
+  ctx.strokeStyle="rgba(160,125,70,.35)";ctx.lineWidth=3;
+  path([[300,375],[800,560],[1300,365]],3);path([[800,285],[800,805]],3);
+  LOCATIONS.forEach(l=>drawBuilding(ctx,l));
+  TREES.forEach(t=>{ctx.fillStyle="#6b4a2f";ctx.fillRect(t.x-4*t.s,t.y,8*t.s,20*t.s);
+    ctx.fillStyle=night?"#2f7a4d":"#3e9b5f";ctx.beginPath();ctx.arc(t.x,t.y-16*t.s,24*t.s,0,7);ctx.fill();
+    ctx.fillStyle=night?"#37915c":"#54b877";ctx.beginPath();ctx.arc(t.x-13*t.s,t.y-6*t.s,16*t.s,0,7);ctx.arc(t.x+14*t.s,t.y-8*t.s,17*t.s,0,7);ctx.fill();});
+  // lamps
+  [[560,470],[1040,470],[560,680],[1040,680],[800,380]].forEach(([x,y])=>{
+    ctx.fillStyle="#4a405f";ctx.fillRect(x-2,y-34,4,34);
+    ctx.fillStyle="#ffe9a8";ctx.beginPath();ctx.arc(x,y-40,7,0,7);ctx.fill();
+    if(night||dusk){const g=ctx.createRadialGradient(x,y-40,4,x,y-40,64);g.addColorStop(0,"rgba(255,220,130,.55)");g.addColorStop(1,"rgba(255,220,130,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-40,64,0,7);ctx.fill();}});
+  const sorted=[...townAgents].sort((a,b)=>a.y-b.y);
+  let userDrawn=false;
+  sorted.forEach(a=>{ if(!userDrawn&&townUser.y<a.y){drawAgent(ctx,townUser,true);userDrawn=true;} drawAgent(ctx,a,false); });
+  if(!userDrawn)drawAgent(ctx,townUser,true);
+  ctx.restore();
+  // day-cycle tint
+  if(night){ctx.fillStyle="rgba(18,16,58,.34)";ctx.fillRect(0,0,W,H);}
+  else if(dusk){ctx.fillStyle="rgba(255,140,70,.16)";ctx.fillRect(0,0,W,H);}
+  drawMinimap(W,H);
+}
+function drawMinimap(W,H){
+  const mm=document.getElementById("minimap"); if(!mm)return;
+  const ctx=mm.getContext("2d"); if(!ctx)return;
+  ctx.fillStyle="#79b96a";ctx.fillRect(0,0,236,176);
+  ctx.fillStyle="#e3cf9f";ctx.fillRect(0,80,236,10);ctx.fillRect(112,0,10,176);
+  LOCATIONS.forEach(l=>{ctx.fillStyle=l.roof||"#a8d89a";ctx.fillRect(l.x/TOWN_W*236-11,l.y/TOWN_H*176-8,22,16);});
+  townAgents.forEach(a=>{ctx.fillStyle=a.c.look.outfitColor||"#fff";ctx.beginPath();ctx.arc(a.x/TOWN_W*236,a.y/TOWN_H*176,4.5,0,7);ctx.fill();
+    ctx.strokeStyle="#fff";ctx.lineWidth=1.4;ctx.stroke();});
+  ctx.fillStyle="#e94f92";ctx.beginPath();ctx.arc(townUser.x/TOWN_W*236,townUser.y/TOWN_H*176,6,0,7);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+}
+function townLoop(ts){
+  townRAF=requestAnimationFrame(townLoop);
+  const dt=Math.min(.05,(ts-townLastTs)/1000||.016); townLastTs=ts;
+  if(!document.getElementById("view-town").classList.contains("active"))return;
+  townTick(dt); drawTown();
+}
+function toggleTownPause(){const t=townState();t.paused=!t.paused;document.getElementById("pauseBtn").textContent=t.paused?"▶ Play":"⏸ Pause";saveTownSoon(true);}
+function cycleTownSpeed(){const t=townState();t.speed=t.speed===1?2:t.speed===2?4:1;document.getElementById("speedBtn").textContent="▶ "+t.speed+"×";saveTownSoon(true);}
+function centerOnUser(){townCam.x=townUser.x;townCam.y=townUser.y;}
+function openChatsList(){
+  const items=DB.characters.map(c=>`<button class="drawerItem" onclick="closeModal();openChat('${c.id}')">
+    <span class="thumb">${avatarSVG(c,DB.emotions[c.id]||"happy")}</span>
+    <span style="min-width:0"><b>${esc(c.name)}${c.preset?' <span style="font-size:10px;color:var(--accent)">DEMO</span>':""}</b>
+    <span>${esc(c.role)} · ${(DB.chats[c.id]||[]).length} messages · 💗 ${rapportOf(c.id)}</span></span></button>`).join("");
+  openModal(`<h3 style="margin-top:0">💬 Chats</h3>${items}<div class="row" style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">Close</button></div>`);
+}
+function openAgentSheet(a){
+  const r=agentRec(a.id),loc=locById(a.loc);
+  const bonds=Object.entries(r.relations).sort((x,y)=>y[1]-x[1]).slice(0,3)
+    .map(([id,v])=>{const c=charById(id);return c?`${esc(c.name)} 💗${v}`:"";}).filter(Boolean).join(" · ")||"still making friends";
+  const mems=r.memories.slice(-3).reverse().map(m=>`<div class="feedItem"><span class="ft">${esc(m.clock)}</span> ${esc(m.text)}</div>`).join("")||'<div class="muted small">No town memories yet.</div>';
+  const groupBtn=a.convo?`<button class="btn" onclick="joinGroup('${a.id}')">👥 Join their conversation</button>`:"";
+  openModal(`<div style="display:flex;gap:14px;align-items:center">
+    <div class="thumb" style="width:74px;height:74px">${avatarSVG(a.c,"happy")}</div>
+    <div><h3 style="margin:0">${esc(a.c.name)}</h3><div class="muted small">${esc(a.c.role)}<br>${loc.emoji} ${esc(a.activity)} · bond with you 💗 ${rapportOf(a.id)}</div></div></div>
+    <p class="small">${esc(a.c.backstory)}</p>
+    <p class="small"><b>Town bonds:</b> ${bonds}</p>
+    <h4 style="margin:12px 0 4px">🧠 Recent town memories</h4>${mems}
+    <div class="row" style="margin-top:16px"><button class="btn" onclick="closeModal();openChat('${a.id}')">💬 Chat 1:1</button>${groupBtn}
+    <button class="btn ghost" onclick="closeModal()">Close</button></div>`);
+}
+function joinGroup(agentId){
+  const a=townAgents.find(x=>x.id===agentId); if(!a||!a.convo){toast("That conversation just ended — tap them to chat 1:1");return;}
+  const convo=a.convo, b=townAgents.find(x=>x.id===(convo.a===a.id?convo.b:convo.a));
+  const lines=convo.lines.map(l=>`<div class="feedItem"><b>${esc(l.from)}:</b> ${esc(l.text)}</div>`).join("")||'<div class="muted small">They just started talking…</div>';
+  openModal(`<h3 style="margin-top:0">👥 ${esc(a.c.name)} &amp; ${esc(b?b.c.name:"")} at the ${esc(locById(convo.loc).name)}</h3>${lines}
+   <label>Say something to both of them</label>
+   <input id="groupInput" placeholder="Hi both of you! Mind if I join?" autocomplete="off">
+   <div class="row" style="margin-top:14px"><button class="btn" onclick="sendGroup('${a.id}')">➤ Join in</button>
+   <button class="btn ghost" onclick="closeModal()">Just watch</button></div>`);
+  setTimeout(()=>{const i=document.getElementById("groupInput");if(i)i.focus();},80);
+}
+async function sendGroup(agentId){
+  const a=townAgents.find(x=>x.id===agentId); const inp=document.getElementById("groupInput");
+  const text=(inp?inp.value:"").trim(); if(!a||!text)return;
+  closeModal(); feedAdd(`🧑 <b>You</b> joined ${esc(a.c.name)}: “${esc(text)}”`);
+  a.bubble=""; 
+  const replyText=townLine(a,{c:{name:"you"}},text,locById(a.loc),2);
+  setTimeout(()=>{a.bubble=replyText;a.bubbleUntil=performance.now()+4600;
+    feedAdd(`💬 <b>${esc(a.c.name)}</b> → you: “${esc(replyText)}”`);
+    rememberTown(a,`you joined their conversation and said “${text.slice(0,60)}”`);
+    DB.rapport[a.id]=clamp(rapportOf(a.id)+2,0,100); saveTownSoon(true);},700);
+  townUser.x=clamp(a.x+56,30,TOWN_W-30); townUser.y=clamp(a.y+30,30,TOWN_H-30); townUser.tx=null;
+}
+/* ---------- input: tap-to-move, pan, pinch, joystick ---------- */
+function initTownInput(){
+  const wrap=document.getElementById("townWrap"),cv=document.getElementById("townCanvas");
+  let pointers=new Map(),downAt=0,downPos=null,moved=false,pinchD=0;
+  const toWorld=(cx,cy)=>{const r=wrap.getBoundingClientRect();
+    return {x:townCam.x+(cx-r.left-r.width/2)/townCam.z,y:townCam.y+(cy-r.top-r.height/2)/townCam.z};};
+  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    downAt=performance.now();downPos={x:e.clientX,y:e.clientY};moved=false;
+    if(pointers.size===2){const p=[...pointers.values()];pinchD=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);}});
+  cv.addEventListener("pointermove",e=>{
+    if(!pointers.has(e.pointerId))return;
+    const prev=pointers.get(e.pointerId); pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===2){const p=[...pointers.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+      if(pinchD)townCam.z=clamp(townCam.z*d/pinchD,.32,1.6); pinchD=d; moved=true; return;}
+    const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+    if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>9)moved=true;
+    if(moved){townCam.x=clamp(townCam.x-dx/townCam.z,0,TOWN_W);townCam.y=clamp(townCam.y-dy/townCam.z,0,TOWN_H);}
+  });
+  const up=e=>{
+    const wasTap=!moved&&performance.now()-downAt<450&&pointers.size===1;
+    pointers.delete(e.pointerId);
+    if(wasTap){
+      const w=toWorld(e.clientX,e.clientY);
+      const r=rpgState();
+      if(r.inside){
+        // interior uses fixed room coords; convert screen->room like drawInterior
+        const rect=wrap.getBoundingClientRect();
+        const z=Math.min(rect.width/860,rect.height/600);
+        const rx=800+(e.clientX-rect.left-rect.width/2)/z;
+        const ry=600+(e.clientY-rect.top-rect.height/2)/z;
+        if(ry>790&&Math.abs(rx-800)<90){exitBuilding();return;}
+        const hitI=townAgents.filter(a=>a.loc===r.inside)
+          .map(a=>{const p=agentPos(a);return{a,d:Math.hypot(p.x-rx,p.y-24-ry)};})
+          .sort((x,y)=>x.d-y.d)[0];
+        if(hitI&&hitI.d<64){openRpgDialogue(hitI.a);}
+        else{townUser.tx=clamp(rx,480,1120);townUser.ty=clamp(ry,370,838);}
+        return;
+      }
+      const doorL=ENTERABLE.map(id=>locById(id)).find(l=>{
+        const d=doorPos(l);return Math.hypot(d.x-w.x,d.y-w.y)<64;});
+      if(doorL&&Math.hypot(doorL.x-townUser.x,doorL.y-townUser.y)<300){enterBuilding(doorL.id);return;}
+      const hit=townAgents.map(a=>({a,d:Math.hypot(a.x-w.x,a.y-24-w.y)})).sort((x,y)=>x.d-y.d)[0];
+      if(hit&&hit.d<62){openRpgDialogue(hit.a);}
+      else{townUser.tx=clamp(w.x,30,TOWN_W-30);townUser.ty=clamp(w.y,30,TOWN_H-30);}
+    }
+  };
+  cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",e=>pointers.delete(e.pointerId));
+  cv.addEventListener("wheel",e=>{e.preventDefault();townCam.z=clamp(townCam.z*(e.deltaY<0?1.1:.9),.32,1.6);},{passive:false});
+  const joy=document.getElementById("joy"),knob=document.getElementById("joyKnob");let joyId=null;
+  const joyMove=e=>{const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),max=34;
+    if(d>max){dx*=max/d;dy*=max/d;}
+    knob.style.left=(32+dx)+"px";knob.style.top=(32+dy)+"px";
+    townUser.vx=dx/max;townUser.vy=dy/max;townUser.tx=null;};
+  joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);});
+  joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e);});
+  const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;townUser.vx=0;townUser.vy=0;knob.style.left="32px";knob.style.top="32px";};
+  joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+}
+function initTown(){
+  syncTownAgents(); renderFeed(); initTownInput();
+  const t=townState();
+  document.getElementById("pauseBtn").textContent=t.paused?"▶ Play":"⏸ Pause";
+  document.getElementById("speedBtn").textContent="▶ "+t.speed+"×";
+  centerOnUser(); initRpg();
+  if(!townState().feed.length)feedAdd("🏘️ Welcome to NPC Town! Your characters live here now — they walk, meet and talk on their own.");
+  if(!townRAF)townRAF=requestAnimationFrame(townLoop);
+  // expose for tests
+  window.__town={agents:()=>townAgents,user:()=>townUser,state:townState,tick:townTick,
+    startConversation,feed:()=>townState().feed,sync:syncTownAgents,
+    rpg:rpgState,enterBuilding,exitBuilding,buyItem,openRpgDialogue,closeDialogue,
+    isSolidAt,resolveCollision,ensureQuests,completeQuest,questCheckTalk,agentPos,drawTown};
+}
+
+/* ================= NPC Town RPG v2.1 =================
+   Pixel-art tile town, chibi sprites, collision, enterable buildings,
+   RPG HUD, quests, inventory/shop, dialogue box, day/night + particles.
+   Layers over the v2.0 simulation (schedules, autonomous conversations,
+   memories, bonds) which keeps running underneath. */
+const TILE=40, ENTERABLE=["cafe","library","market","home"];
+const SHOP_ITEMS=[
+ {id:"bread",name:"Warm Bread",emoji:"🍞",price:10,desc:"Mika's fresh loaf"},
+ {id:"coffee",name:"Coffee",emoji:"☕",price:12,desc:"Restores energy",energy:35},
+ {id:"flower",name:"Flower Bouquet",emoji:"💐",price:15,desc:"A kind gift"},
+ {id:"book",name:"Story Book",emoji:"📖",price:25,desc:"From the market stall"},
+ {id:"tonic",name:"Energy Tonic",emoji:"🧪",price:20,desc:"Full energy restore",energy:100},
+ {id:"gift",name:"Gift Box",emoji:"🎁",price:40,desc:"Someone will love this"}];
+const itemById=id=>SHOP_ITEMS.find(i=>i.id===id);
+function rpgState(){
+  const t=townState();
+  if(!t.rpg||typeof t.rpg!=="object")t.rpg={};
+  const r=t.rpg;
+  r.level=r.level||1; r.xp=r.xp||0; r.coins=(r.coins==null?60:r.coins);
+  r.energy=(r.energy==null?100:r.energy); r.day=r.day||1;
+  r.inventory=r.inventory||{}; r.quests=Array.isArray(r.quests)?r.quests:[];
+  r.doneQuests=r.doneQuests||0; r.inside=r.inside||null; r.outside=r.outside||null;
+  r.prevClock=(r.prevClock==null?t.clock:r.prevClock);
+  return r;
+}
+function questText(q){
+  if(q.type==="talk")return "💬 Talk to "+q.targetName;
+  if(q.type==="visit")return "🧭 Visit the "+locById(q.loc).name.replace(/^\S+ /,"");
+  if(q.type==="deliver")return "📦 Buy "+itemById(q.item).emoji+" "+itemById(q.item).name+" at the Market and give it to "+q.targetName;
+  return q.type;
+}
+function makeQuest(type){
+  const chars=DB.characters; if(!chars.length)return null;
+  const c=pick(chars);
+  if(type==="talk")return{id:uid(),type,targetId:c.id,targetName:c.name,rewardCoins:15,rewardXp:20};
+  if(type==="visit"){const l=pick(LOCATIONS);return{id:uid(),type,loc:l.id,rewardCoins:10,rewardXp:15};}
+  const it=pick(SHOP_ITEMS.filter(i=>["bread","flower","book","gift"].includes(i.id)));
+  return{id:uid(),type:"deliver",item:it.id,targetId:c.id,targetName:c.name,rewardCoins:35,rewardXp:40};
+}
+function ensureQuests(){
+  const r=rpgState();
+  const types=["talk","visit","deliver"];
+  while(r.quests.length<3){
+    const q=makeQuest(types[r.quests.length%3]); if(!q)break;
+    if(r.quests.some(x=>x.type===q.type&&(x.targetId===q.targetId&&x.loc===q.loc)))continue;
+    r.quests.push(q);
+  }
+}
+function gainRewards(coins,xp,why){
+  const r=rpgState(); r.coins+=coins; r.xp+=xp;
+  let leveled=false;
+  while(r.xp>=r.level*100){r.xp-=r.level*100;r.level++;leveled=true;r.energy=100;}
+  toast("🎉 "+why+"  +"+coins+" 🪙  +"+xp+" XP"+(leveled?"  ⭐ Level "+r.level+"!":""));
+  feedAdd("🏆 You earned "+coins+" coins and "+xp+" XP — "+why+(leveled?" Level up! ⭐ Lv "+r.level:""));
+  updateRpgHud(); saveTownSoon(true);
+}
+function completeQuest(q,why){
+  const r=rpgState();
+  r.quests=r.quests.filter(x=>x.id!==q.id); r.doneQuests++;
+  gainRewards(q.rewardCoins,q.rewardXp,why||("Quest complete: "+questText(q)));
+  ensureQuests(); renderQuestLog();
+}
+function questCheckTalk(agent){
+  ensureQuests();
+  const q=rpgState().quests.find(x=>x.type==="talk"&&x.targetId===agent.id);
+  if(q)completeQuest(q,"You talked to "+agent.c.name);
+}
+function questCheckVisit(){
+  ensureQuests();
+  const r=rpgState();
+  const q=r.quests.find(x=>x.type==="visit"&&(
+    r.inside===x.loc ||
+    (!r.inside&&Math.hypot(townUser.x-locById(x.loc).x,townUser.y-locById(x.loc).y)<190)));
+  if(q)completeQuest(q,"You visited the "+locById(q.loc).name.replace(/^\S+ /,""));
+}
+function updateRpgHud(){
+  const r=rpgState(),el=document.getElementById("rpgHud"); if(!el)return;
+  const hearts="❤️".repeat(Math.max(1,Math.ceil(r.energy/20)))+"🖤".repeat(5-Math.max(1,Math.ceil(r.energy/20)));
+  el.innerHTML='<div class="hudFace">🧑‍🎤</div><div class="hudMain">'+
+    '<div class="hudRow"><b>You</b><span class="hudLv">Lv '+r.level+'</span><span>'+hearts+'</span></div>'+
+    '<div class="hudBar"><i style="width:'+clamp(r.xp/(r.level*100)*100,0,100)+'%"></i></div>'+
+    '<div class="hudRow small"><span>⚡ '+Math.round(r.energy)+'</span><span>🪙 '+r.coins+'</span>'+
+    '<span>📅 Day '+r.day+'</span><span>'+townClockLabel()+'</span></div></div>';
+}
+function togglePanel(id){
+  ["questPanel","bagPanel","shopPanel"].forEach(p=>{
+    const el=document.getElementById(p); if(el)el.classList.toggle("open",p===id&&!el.classList.contains("open"));
+  });
+  renderQuestLog(); renderBag(); renderShop();
+}
+function renderQuestLog(){
+  const el=document.getElementById("questList"); if(!el)return;
+  ensureQuests(); const r=rpgState();
+  el.innerHTML='<div class="muted small">Completed: '+r.doneQuests+' · rewards give coins + XP</div>'+
+    r.quests.map(q=>'<div class="questItem"><div>'+esc(questText(q))+'</div>'+
+      '<div class="muted small">Reward: 🪙 '+q.rewardCoins+' · ⭐ '+q.rewardXp+' XP'+
+      (q.type==="deliver"?' · '+(r.inventory[q.item]?"✅ item in bag — talk to "+esc(q.targetName):"buy it at the Market"):"")+
+      '</div></div>').join("");
+}
+function renderBag(){
+  const el=document.getElementById("bagList"); if(!el)return;
+  const r=rpgState(),ids=Object.keys(r.inventory).filter(id=>r.inventory[id]>0);
+  el.innerHTML=ids.length?ids.map(id=>{const it=itemById(id);if(!it)return"";
+    return '<div class="questItem"><div>'+it.emoji+" "+esc(it.name)+" × "+r.inventory[id]+'</div>'+
+    '<div class="muted small">'+esc(it.desc)+'</div>'+
+    (it.energy?'<button class="miniBtn" onclick="useItem(\''+id+'\')">Use (+⚡)</button>':"")+'</div>';}).join("")
+    :'<div class="muted small">Bag is empty. Buy things at the 🧺 Market.</div>';
+}
+function useItem(id){
+  const r=rpgState(),it=itemById(id);
+  if(!it||!r.inventory[id])return;
+  r.inventory[id]--; if(it.energy)r.energy=clamp(r.energy+it.energy,0,100);
+  toast(it.emoji+" Used "+it.name+" · ⚡ "+Math.round(r.energy));
+  updateRpgHud(); renderBag(); saveTownSoon(true);
+}
+function renderShop(){
+  const el=document.getElementById("shopList"); if(!el)return;
+  const r=rpgState();
+  el.innerHTML='<div class="muted small">Your coins: 🪙 '+r.coins+'</div>'+SHOP_ITEMS.map(it=>
+    '<div class="questItem"><div>'+it.emoji+" "+esc(it.name)+' <span class="muted small">'+esc(it.desc)+'</span></div>'+
+    '<button class="miniBtn" onclick="buyItem(\''+it.id+'\')">Buy 🪙 '+it.price+'</button></div>').join("");
+}
+function buyItem(id){
+  const r=rpgState(),it=itemById(id); if(!it)return;
+  if(r.coins<it.price){toast("Not enough coins 🪙 — do quests!");return;}
+  r.coins-=it.price; r.inventory[id]=(r.inventory[id]||0)+1;
+  toast("🧺 Bought "+it.emoji+" "+it.name+" · 🪙 "+r.coins+" left");
+  feedAdd("🧺 You bought "+it.emoji+" "+it.name+" at the Market.");
+  updateRpgHud(); renderShop(); renderBag(); saveTownSoon(true);
+}
+/* ---------- buildings: enter / exit ---------- */
+function doorPos(l){return{x:l.x,y:l.y+l.h/2+6};}
+function nearBuilding(){
+  if(rpgState().inside)return null;
+  let best=null,bd=1e9;
+  ENTERABLE.forEach(id=>{const l=locById(id),d=doorPos(l);
+    const dist=Math.hypot(townUser.x-d.x,townUser.y-d.y);
+    if(dist<bd){bd=dist;best=l;}});
+  return bd<110?best:null;
+}
+function enterBuilding(id){
+  const r=rpgState(),l=locById(id);
+  if(!ENTERABLE.includes(id))return false;
+  r.outside={x:townUser.x,y:townUser.y}; r.inside=id;
+  townUser.x=800; townUser.y=800; townUser.tx=null; townUser.face="up";
+  townCam.x=800; townCam.y=600;
+  feedAdd("🚪 You entered the "+l.name+".");
+  toast(l.emoji+" "+l.name.replace(/^\S+ /,"")+" — walk to the door below to exit");
+  if(id==="market")togglePanel("shopPanel");
+  questCheckVisit(); updateInteractBtn(); saveTownSoon(true);
+  return true;
+}
+function exitBuilding(){
+  const r=rpgState(); if(!r.inside)return false;
+  const l=locById(r.inside),d=doorPos(l);
+  r.inside=null;
+  townUser.x=r.outside?r.outside.x:d.x; townUser.y=(r.outside?r.outside.y:d.y)+36;
+  townUser.tx=null; townUser.face="down";
+  townCam.x=townUser.x; townCam.y=townUser.y;
+  feedAdd("🚪 You left the "+l.name+".");
+  ["shopPanel"].forEach(p=>{const el=document.getElementById(p);if(el)el.classList.remove("open");});
+  updateInteractBtn(); saveTownSoon(true);
+  return true;
+}
+function nearestAgent(maxD){
+  const r=rpgState(); let best=null,bd=maxD||170;
+  townAgents.forEach(a=>{
+    if(r.inside&&a.loc!==r.inside)return;
+    if(!r.inside&&ENTERABLE.includes(a.loc)&&Math.hypot(a.x-townUser.x,a.y-townUser.y)>260)return;
+    const p=agentPos(a),d=Math.hypot(p.x-townUser.x,p.y-townUser.y);
+    if(d<bd){bd=d;best=a;}
+  });
+  return best;
+}
+function agentPos(a){
+  const r=rpgState();
+  if(r.inside&&a.loc===r.inside){
+    const inside=townAgents.filter(x=>x.loc===r.inside);
+    const i=Math.max(0,inside.indexOf(a));
+    return{x:560+(i%4)*160,y:430+Math.floor(i/4)*150};
+  }
+  return{x:a.x,y:a.y};
+}
+function updateInteractBtn(){
+  const btn=document.getElementById("interactBtn"); if(!btn)return;
+  const r=rpgState(); let label="";
+  if(r.inside){
+    if(townUser.y>760)label="🚪 Exit";
+    else if(r.inside==="market")label="🧺 Shop";
+    else{const a=nearestAgent(190); if(a)label="💬 Talk to "+a.c.name;}
+  }else{
+    const l=nearBuilding(),a=nearestAgent(170);
+    if(l)label="🚪 Enter "+l.name.replace(/^\S+ /,"");
+    else if(a)label="💬 Talk to "+a.c.name;
+  }
+  btn.textContent=label; btn.style.display=label?"block":"none";
+}
+function rpgInteract(){
+  const r=rpgState();
+  if(r.inside){
+    if(townUser.y>760){exitBuilding();return;}
+    if(r.inside==="market"){togglePanel("shopPanel");return;}
+    const a=nearestAgent(240); if(a)openRpgDialogue(a);
+    return;
+  }
+  const l=nearBuilding(); if(l){enterBuilding(l.id);return;}
+  const a=nearestAgent(220); if(a)openRpgDialogue(a);
+}
+/* ---------- RPG dialogue box ---------- */
+let dlgAgent=null,dlgTimer=null;
+function typewrite(text){
+  const el=document.getElementById("dlgText"); if(!el)return;
+  clearInterval(dlgTimer); el.textContent=""; let i=0;
+  dlgTimer=setInterval(()=>{i++;el.textContent=text.slice(0,i);
+    if(i>=text.length)clearInterval(dlgTimer);},16);
+  el.onclick=()=>{clearInterval(dlgTimer);el.textContent=text;};
+}
+function openRpgDialogue(a){
+  dlgAgent=a; const r=rpgState();
+  const box=document.getElementById("dlgBox"); if(!box){openAgentSheet(a);return;}
+  document.getElementById("dlgPortrait").innerHTML=avatarSVG(a.c,DB.emotions[a.id]||"happy");
+  document.getElementById("dlgName").textContent=a.c.name+" · "+a.c.role;
+  const loc=locById(r.inside||a.loc);
+  const line=a.bubble&&performance.now()<a.bubbleUntil?a.bubble:
+    pick([a.c.greeting,
+      "Oh, hi! I'm "+loc.act+" here at the "+loc.name.replace(/^\S+ /,"")+". Walk with me a bit?",
+      "Hey! Good timing — I was just thinking about "+pick(TOWN_TOPICS)+".",
+      "You found me! 💗 Bond "+rapportOf(a.id)+". What's up?"]);
+  typewrite(line);
+  const deliverQ=r.quests.find(q=>q.type==="deliver"&&q.targetId===a.id&&r.inventory[q.item]>0);
+  const giftIds=Object.keys(r.inventory).filter(id=>r.inventory[id]>0);
+  document.getElementById("dlgChoices").innerHTML=
+    '<button onclick="dlgAsk()">💬 How\'s your day?</button>'+
+    '<button onclick="closeDialogue();openChat(\''+a.id+'\')">📱 Full chat</button>'+
+    (deliverQ?'<button onclick="dlgDeliver()">📦 Give '+itemById(deliverQ.item).emoji+" "+esc(itemById(deliverQ.item).name)+'</button>':"")+
+    (giftIds.length&&!deliverQ?'<button onclick="dlgGift()">🎁 Give a gift</button>':"")+
+    (a.convo?'<button onclick="closeDialogue();joinGroup(\''+a.id+'\')">👥 Join conversation</button>':"")+
+    '<button onclick="closeDialogue();openAgentSheet(townAgents.find(x=>x.id===\''+a.id+'\'))">👤 Profile</button>'+
+    '<button onclick="closeDialogue()">👋 Bye</button>';
+  box.classList.add("open");
+  a.bubble=line; a.bubbleUntil=performance.now()+5000;
+  DB.rapport[a.id]=clamp(rapportOf(a.id)+1,0,100);
+  questCheckTalk(a); saveTownSoon(true);
+}
+function closeDialogue(){
+  const box=document.getElementById("dlgBox"); if(box)box.classList.remove("open");
+  clearInterval(dlgTimer); dlgAgent=null;
+}
+function dlgAsk(){
+  if(!dlgAgent)return; const a=dlgAgent;
+  const line=townLine(a,{c:{name:"you"}},"How is your day going?",locById(rpgState().inside||a.loc),2);
+  typewrite(line); a.bubble=line; a.bubbleUntil=performance.now()+5000;
+  rememberTown(a,"you walked up and asked how their day was going");
+}
+function dlgGift(){
+  if(!dlgAgent)return; const r=rpgState();
+  const id=Object.keys(r.inventory).find(x=>r.inventory[x]>0); if(!id)return;
+  r.inventory[id]--; const it=itemById(id);
+  DB.rapport[dlgAgent.id]=clamp(rapportOf(dlgAgent.id)+6,0,100);
+  bumpRelation(dlgAgent,dlgAgent,0);
+  typewrite("For me? "+it.emoji+" "+it.name+"! Thank you, truly. 💗");
+  feedAdd("🎁 You gave "+it.emoji+" "+it.name+" to "+dlgAgent.c.name+".");
+  rememberTown(dlgAgent,"you gave them a gift: "+it.name);
+  gainRewards(0,5,"Kindness"); renderBag(); saveTownSoon(true);
+}
+function dlgDeliver(){
+  if(!dlgAgent)return; const r=rpgState();
+  const q=r.quests.find(x=>x.type==="deliver"&&x.targetId===dlgAgent.id&&r.inventory[x.item]>0);
+  if(!q)return;
+  r.inventory[q.item]--;
+  typewrite("You brought the "+itemById(q.item).name+"! You're a lifesaver. 💗");
+  rememberTown(dlgAgent,"you delivered "+itemById(q.item).name+" to them for a quest");
+  DB.rapport[dlgAgent.id]=clamp(rapportOf(dlgAgent.id)+5,0,100);
+  completeQuest(q,"Delivered "+itemById(q.item).name+" to "+dlgAgent.c.name);
+  renderBag(); saveTownSoon(true);
+}
+
+/* ---------- collision ---------- */
+function solidRects(){
+  const rects=[];
+  LOCATIONS.forEach(l=>{
+    if(ENTERABLE.includes(l.id))rects.push({x:l.x-l.w/2,y:l.y-l.h/2+16,w:l.w,h:l.h-6});
+  });
+  return rects;
+}
+function resolveCollision(e,radius){
+  radius=radius||16;
+  const r=rpgState();
+  if(r.inside){
+    e.x=clamp(e.x,470,1130); e.y=clamp(e.y,350,845);
+    // furniture blocks
+    [{x:520,y:400,w:180,h:60},{x:900,y:400,w:180,h:60},{x:710,y:520,w:180,h:56}].forEach(f=>{
+      if(e.x>f.x-radius&&e.x<f.x+f.w+radius&&e.y>f.y-radius&&e.y<f.y+f.h+radius){
+        const dl=Math.abs(e.x-(f.x-radius)),dr=Math.abs(e.x-(f.x+f.w+radius));
+        const dt=Math.abs(e.y-(f.y-radius)),db=Math.abs(e.y-(f.y+f.h+radius));
+        const m=Math.min(dl,dr,dt,db);
+        if(m===dl)e.x=f.x-radius;else if(m===dr)e.x=f.x+f.w+radius;
+        else if(m===dt)e.y=f.y-radius;else e.y=f.y+f.h+radius;
+      }
+    });
+    return;
+  }
+  e.x=clamp(e.x,36,TOWN_W-36); e.y=clamp(e.y,60,TOWN_H-36);
+  solidRects().forEach(f=>{
+    if(e.x>f.x-radius&&e.x<f.x+f.w+radius&&e.y>f.y-radius&&e.y<f.y+f.h+radius){
+      const dl=Math.abs(e.x-(f.x-radius)),dr=Math.abs(e.x-(f.x+f.w+radius));
+      const dt=Math.abs(e.y-(f.y-radius)),db=Math.abs(e.y-(f.y+f.h+radius));
+      const m=Math.min(dl,dr,dt,db);
+      if(m===dl)e.x=f.x-radius;else if(m===dr)e.x=f.x+f.w+radius;
+      else if(m===dt)e.y=f.y-radius;else e.y=f.y+f.h+radius;
+    }
+  });
+  // pond + fountain (ellipses)
+  [[800,210,150,75],[800,560,52,52]].forEach(([cx,cy,rx,ry])=>{
+    const dx=(e.x-cx)/(rx+radius),dy=(e.y-cy)/(ry+radius),d=dx*dx+dy*dy;
+    if(d<1){if(d>0.0001){const s=1/Math.sqrt(d);e.x=cx+dx*s*(rx+radius);e.y=cy+dy*s*(ry+radius);}else{e.y=cy+ry+radius;}}
+  });
+  TREES.forEach(t=>{
+    const dx=e.x-t.x,dy=e.y-(t.y+8),d=Math.hypot(dx,dy),min=15*t.s+radius;
+    if(d<min&&d>0.01){e.x=t.x+dx/d*min;e.y=t.y+8+dy/d*min;}
+  });
+}
+function isSolidAt(x,y){
+  const probe={x:x,y:y}; const ox=probe.x,oy=probe.y;
+  resolveCollision(probe,16);
+  return Math.hypot(probe.x-ox,probe.y-oy)>2;
+}
+/* ---------- RPG tick: wraps the v2.0 simulation ---------- */
+let rpgHudAt=0;
+function townTick(dt){
+  const t=townState(),r=rpgState();
+  const prevClock=t.clock;
+  townTickBase(dt);
+  if(t.clock<prevClock-720){r.day++;r.energy=100;feedAdd("🌅 Day "+r.day+" dawns over NPC Town.");}
+  r.prevClock=t.clock;
+  if(!t.paused){
+    const moving=townUser.vx||townUser.vy||townUser.tx!=null;
+    if(moving)r.energy=clamp(r.energy-dt*(townUser.run?2.2:0.7)*t.speed,0,100);
+    else r.energy=clamp(r.energy+dt*1.4*t.speed,0,100);
+    if(r.energy<=0&&townUser.run){townUser.run=false;toast("😮‍💨 Out of energy — rest or drink coffee ☕");}
+    resolveCollision(townUser,16);
+    townAgents.forEach(a=>{if(!r.inside||a.loc!==r.inside)resolveCollision(a,14);});
+    // smooth camera follow
+    if(r.inside){townCam.x+=(800-townCam.x)*0.12;townCam.y+=(600-townCam.y)*0.12;}
+    else if(moving||Math.hypot(townCam.x-townUser.x,townCam.y-townUser.y)>420){
+      townCam.x+=(townUser.x-townCam.x)*0.07;
+      townCam.y+=(townUser.y-townCam.y)*0.07;
+    }
+    townCam.x=clamp(townCam.x,0,TOWN_W); townCam.y=clamp(townCam.y,0,TOWN_H);
+    questCheckVisit();
+    if(performance.now()-rpgHudAt>400){rpgHudAt=performance.now();updateRpgHud();updateInteractBtn();}
+  }
+}
+/* ---------- pixel-art rendering ---------- */
+function hash2(x,y){let h=(x*374761393+y*668265263)^0x5bf03635;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967295;}
+function isPathTile(cx,cy){
+  const x=cx*TILE+20,y=cy*TILE+20;
+  if(Math.abs(x-800)<34&&y>150&&y<1010)return true;              // main vertical
+  if(Math.abs(y-560)<34&&x>150&&x<1450)return true;              // main horizontal
+  if(Math.abs(y-450)<30&&x>240&&x<1360)return true;              // upper branch
+  if(Math.abs(y-830)<30&&x>240&&x<1360)return true;              // lower branch
+  if((Math.abs(x-300)<30||Math.abs(x-1300)<30)&&y>360&&y<900)return true;
+  return false;
+}
+function px(ctx,x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+const particles=Array.from({length:70},(_,i)=>({x:Math.random()*TOWN_W,y:Math.random()*TOWN_H,
+  s:1+Math.random()*2.4,ph:Math.random()*7,sp:4+Math.random()*10}));
+function drawTiles(ctx,vx0,vy0,vx1,vy1,night){
+  const tNow=performance.now()/1000;
+  for(let cy=Math.max(0,Math.floor(vy0/TILE));cy<=Math.min(TOWN_H/TILE-1,Math.floor(vy1/TILE));cy++)
+  for(let cx=Math.max(0,Math.floor(vx0/TILE));cx<=Math.min(TOWN_W/TILE-1,Math.floor(vx1/TILE));cx++){
+    const x=cx*TILE,y=cy*TILE,h=hash2(cx,cy);
+    const pondD=Math.pow((x+20-800)/158,2)+Math.pow((y+20-210)/82,2);
+    const plazaD=Math.hypot(x+20-800,y+20-560);
+    if(pondD<1){
+      px(ctx,x,y,TILE,TILE,night?"#2b6ea8":"#5db9e8");
+      if(h>.55)px(ctx,x+6+h*20,y+8+((h*37)%22),12,3,"rgba(255,255,255,"+(0.35+0.3*Math.sin(tNow*2+h*9))+")");
+      if(h>.9)px(ctx,x+24,y+26,8,5,"#3e9b5f");
+      continue;
+    }
+    if(pondD<1.22){px(ctx,x,y,TILE,TILE,"#ecd9a0");continue;}
+    if(plazaD<158){
+      px(ctx,x,y,TILE,TILE,(cx+cy)%2?"#d8c49c":"#cdb488");
+      px(ctx,x,y,TILE,2,"rgba(120,90,50,.35)");px(ctx,x,y,2,TILE,"rgba(120,90,50,.35)");
+      continue;
+    }
+    if(isPathTile(cx,cy)){
+      px(ctx,x,y,TILE,TILE,h>.5?"#e6d2a2":"#dec794");
+      if(h>.4)px(ctx,x+6+h*24,y+8+((h*53)%24),6,4,"#c9ae72");
+      if(h>.85)px(ctx,x+10,y+28,9,5,"#bfa065");
+      continue;
+    }
+    const parkD=Math.pow((x+20-800)/210,2)+Math.pow((y+20-900)/130,2);
+    const base=parkD<1?(h>.5?"#79c465":"#6fb95c"):(h>.66?"#7fbf6d":h>.33?"#77b866":"#6fb25f");
+    px(ctx,x,y,TILE,TILE,night?shade(base,-38):base);
+    if(h>.45){px(ctx,x+8+h*18,y+10,3,7,"rgba(40,110,50,.55)");px(ctx,x+14+h*14,y+22,3,6,"rgba(40,110,50,.45)");}
+    if(h>.93)px(ctx,x+12+h*14,y+14,5,5,pick(["#ff9ec7","#ffd93d","#ffffff","#c39bff"]));
+    if(parkD<1&&h>.82)px(ctx,x+8+h*20,y+18,5,5,pick(["#ff7ab6","#ffd93d","#ff9f43"]));
+  }
+}
+function shade(hex,amt){
+  const n=parseInt(hex.slice(1),16);
+  const r=clamp((n>>16)+amt,0,255),g=clamp(((n>>8)&255)+amt,0,255),b=clamp((n&255)+amt,0,255);
+  return "rgb("+r+","+g+","+b+")";
+}
+function drawFences(ctx){
+  ctx.fillStyle="#a9744f";
+  const fenceRun=(x0,y0,x1,y1)=>{
+    const d=Math.hypot(x1-x0,y1-y0),n=Math.floor(d/26);
+    for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;
+      px(ctx,x-3,y-16,6,20,"#a9744f");px(ctx,x-4,y-18,8,5,"#8a5a3b");}
+    ctx.strokeStyle="#b98a5e";ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(x0,y0-10);ctx.lineTo(x1,y1-10);ctx.stroke();
+  };
+  fenceRun(620,800,740,800);fenceRun(860,800,980,800);       // park top, gate gap
+  fenceRun(620,800,620,1000);fenceRun(980,800,980,1000);
+  fenceRun(620,1000,980,1000);
+  fenceRun(150,470,450,470);fenceRun(1150,470,1450,470);
+}
+function drawPixelBuilding(ctx,l,night){
+  const x=l.x-l.w/2,y=l.y-l.h/2;
+  px(ctx,x+10,y+l.h-6,l.w,16,"rgba(0,0,0,.22)");                       // shadow
+  px(ctx,x,y+26,l.w,l.h-26,night?shade(l.wall,-30):l.wall);            // walls
+  for(let bx=x+8;bx<x+l.w-10;bx+=34)px(ctx,bx,y+34,22,4,"rgba(140,100,70,.28)");
+  for(let bx=x+22;bx<x+l.w-10;bx+=34)px(ctx,bx,y+l.h-26,22,4,"rgba(140,100,70,.22)");
+  // pixel roof with shingle rows
+  const roofH=64;
+  for(let row=0;row<roofH;row+=10){
+    const inset=(roofH-row)/roofH*(l.w/2+16)-16;
+    px(ctx,x-16+Math.max(0,inset),y+26-roofH+row,l.w+32-Math.max(0,inset)*2,10,
+       shade(l.roof,row%20?-14:6));
+  }
+  px(ctx,l.x-8,y-roofH+18,16,10,shade(l.roof,-34));                    // ridge
+  px(ctx,x+l.w-52,y-34,20,34,"#9c6b52");                               // chimney
+  const tNow=performance.now()/1000;
+  for(let i=0;i<3;i++){const sy=y-44-((tNow*14+i*16)%44);
+    ctx.fillStyle="rgba(255,255,255,"+(0.5-((tNow*14+i*16)%44)/110)+")";
+    ctx.beginPath();ctx.arc(x+l.w-42+Math.sin(tNow+i)*5,sy,6+i*2,0,7);ctx.fill();}
+  // door + step + mat
+  px(ctx,l.x-20,y+l.h-62,40,62,"#6e4a2f");px(ctx,l.x-16,y+l.h-58,32,58,"#8a5a3b");
+  px(ctx,l.x-16,y+l.h-58,32,10,"rgba(255,255,255,.18)");
+  px(ctx,l.x+8,y+l.h-34,6,6,"#ffd93d");
+  px(ctx,l.x-26,y+l.h,52,8,"#b8a888");px(ctx,l.x-20,y+l.h+8,40,6,"#c2557a");
+  // windows (lit at night)
+  [-78,46].forEach(off=>{
+    px(ctx,l.x+off-3,y+40,38,38,"#6e4a2f");
+    px(ctx,l.x+off,y+43,32,32,night?"#ffd93d":"#bfe3f2");
+    px(ctx,l.x+off+14,y+43,4,32,"#6e4a2f");px(ctx,l.x+off,y+57,32,4,"#6e4a2f");
+    if(night){const g=ctx.createRadialGradient(l.x+off+16,y+59,4,l.x+off+16,y+59,58);
+      g.addColorStop(0,"rgba(255,217,93,.5)");g.addColorStop(1,"rgba(255,217,93,0)");
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(l.x+off+16,y+59,58,0,7);ctx.fill();}
+  });
+  // sign board
+  const label=l.name,tw=ctx.measureText(label).width;
+  ctx.font="bold 17px sans-serif";ctx.textAlign="center";
+  const bw=ctx.measureText(label).width+26;
+  px(ctx,l.x-bw/2,y+2,bw,26,"#5d4030");px(ctx,l.x-bw/2+3,y+5,bw-6,20,"#7a5433");
+  ctx.fillStyle="#ffe9c9";ctx.fillText(label,l.x,y+20);
+  if(ENTERABLE.includes(l.id)){
+    ctx.font="bold 13px sans-serif";
+    const near=nearBuilding()&&nearBuilding().id===l.id;
+    ctx.fillStyle=near?"#ffd93d":"rgba(255,255,255,.85)";
+    ctx.fillText(near?"▼ Enter!":"🚪 enterable",l.x,y+l.h+30);
+  }
+}
+function drawPixelTree(ctx,t,night){
+  const s=t.s;
+  ctx.fillStyle="rgba(0,0,0,.22)";ctx.beginPath();ctx.ellipse(t.x+6,t.y+14,24*s,8*s,0,0,7);ctx.fill();
+  px(ctx,t.x-5*s,t.y-8*s,10*s,24*s,"#6e4a2f");px(ctx,t.x-5*s,t.y-8*s,4*s,24*s,"#8a5a3b");
+  const c1=night?"#2c6e46":"#3e9b5f",c2=night?"#358557":"#54b877",c3=night?"#1f5436":"#2f7a4d";
+  px(ctx,t.x-26*s,t.y-52*s,52*s,30*s,c3);
+  px(ctx,t.x-32*s,t.y-42*s,64*s,28*s,c1);
+  px(ctx,t.x-22*s,t.y-62*s,44*s,24*s,c2);
+  px(ctx,t.x-14*s,t.y-56*s,10*s,8*s,"rgba(255,255,255,.25)");
+  if(hash2(Math.round(t.x),Math.round(t.y))>.6){
+    px(ctx,t.x-18*s,t.y-34*s,5,5,"#ff7ab6");px(ctx,t.x+14*s,t.y-44*s,5,5,"#ffd93d");px(ctx,t.x+4*s,t.y-26*s,5,5,"#ff7ab6");}
+}
+/* chibi RPG sprite from character colours, 4-direction walk cycle */
+function drawAgent(ctx,a,isUser){
+  const c=isUser?null:a.c;
+  const pos=isUser?{x:a.x,y:a.y}:agentPos(a);
+  const moving=isUser?(townUser.vx||townUser.vy||townUser.tx!=null):a.state==="walk";
+  const face=a.face||(a.dir<0?"left":"right");
+  const frame=moving?Math.floor((a.walk||0)*1.6)%4:0;
+  const bob=moving?[0,-3,0,-3][frame]:Math.sin(performance.now()/650+(a.walk||0))*1.4;
+  const x=pos.x,y=pos.y+bob;
+  const hair=isUser?"#2b2340":(c.look.hairColor||"#8a5a44");
+  const skin=isUser?"#ffe3d3":(c.look.skin||"#ffe3d3");
+  const outfit=isUser?"#e94f92":(c.look.outfitColor||"#8b7bff");
+  const style=isUser?"messy":(c.look.hairStyle||"long");
+  ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(pos.x,pos.y+27,19,7,0,0,7);ctx.fill();
+  const legSwing=moving?[7,0,-7,0][frame]:0;
+  const armSwing=moving?[-6,0,6,0][frame]:0;
+  // legs / shoes
+  px(ctx,x-11+legSwing,y+12,9,13,"#3a3350");px(ctx,x+2-legSwing,y+12,9,13,"#3a3350");
+  px(ctx,x-12+legSwing,y+24,11,5,"#5d4030");px(ctx,x+1-legSwing,y+24,11,5,"#5d4030");
+  // arms
+  px(ctx,x-21,y-8+armSwing,8,17,shade(outfit,-24));px(ctx,x+13,y-8-armSwing,8,17,shade(outfit,-24));
+  px(ctx,x-21,y+7+armSwing,8,6,skin);px(ctx,x+13,y+7-armSwing,8,6,skin);
+  // body
+  px(ctx,x-15,y-14,30,28,outfit);
+  px(ctx,x-15,y-14,30,7,"rgba(255,255,255,.4)");
+  px(ctx,x-15,y+8,30,6,shade(outfit,-30));
+  px(ctx,x-3,y-6,6,6,"#ffd93d"); // belt/badge
+  // long hair behind body
+  if(["long","hime","twin"].includes(style)&&face!=="up"){
+    px(ctx,x-19,y-34,7,34,hair);px(ctx,x+12,y-34,7,34,hair);
+  }
+  // head
+  px(ctx,x-16,y-46,32,32,skin);
+  // hair top by style / direction
+  if(face==="up"){
+    px(ctx,x-17,y-48,34,36,hair);
+    if(style==="ponytail")px(ctx,x-5,y-14,10,20,hair);
+    if(style==="bun"){ctx.fillStyle=hair;ctx.beginPath();ctx.arc(x,y-52,9,0,7);ctx.fill();}
+  }else{
+    px(ctx,x-17,y-48,34,13,hair);
+    px(ctx,x-17,y-38,6,16,hair);px(ctx,x+11,y-38,6,16,hair);
+    if(style==="spiky"||style==="wild"){
+      for(let i=-2;i<=2;i++){ctx.fillStyle=hair;ctx.beginPath();
+        ctx.moveTo(x+i*8-5,y-46);ctx.lineTo(x+i*8,y-62-Math.abs(2-Math.abs(i))*3);ctx.lineTo(x+i*8+5,y-46);ctx.fill();}
+    }
+    if(style==="bun"){ctx.fillStyle=hair;ctx.beginPath();ctx.arc(x,y-53,9,0,7);ctx.fill();}
+    if(style==="ponytail")px(ctx,x+13,y-44,8,26,hair);
+    if(style==="twin"){px(ctx,x-24,y-42,9,28,hair);px(ctx,x+15,y-42,9,28,hair);}
+    if(style==="bob"){px(ctx,x-17,y-38,34,8,hair);}
+    // fringe zigzag
+    for(let i=0;i<4;i++)px(ctx,x-14+i*8,y-36,5,5,hair);
+    // face
+    const eye=isUser?"#2b2340":(c.look.eyeColor||"#2b2340");
+    if(face==="down"){
+      px(ctx,x-10,y-27,5,8,eye);px(ctx,x+5,y-27,5,8,eye);
+      px(ctx,x-9,y-27,2,3,"#fff");px(ctx,x+6,y-27,2,3,"#fff");
+      px(ctx,x-13,y-19,6,4,"rgba(255,130,170,.65)");px(ctx,x+7,y-19,6,4,"rgba(255,130,170,.65)");
+      px(ctx,x-3,y-18,6,3,"#c2557a");
+    }else{
+      const s=face==="left"?-1:1;
+      px(ctx,x+s*7-2,y-27,5,8,eye);px(ctx,x+s*7-1,y-27,2,3,"#fff");
+      px(ctx,x+s*10-3,y-19,6,4,"rgba(255,130,170,.65)");
+      px(ctx,x+s*11-2,y-18,5,3,"#c2557a");
+    }
+  }
+  if(!isUser&&(c.look.accessory==="glasses")&&face==="down"){
+    ctx.strokeStyle="#333";ctx.lineWidth=2;
+    ctx.strokeRect(x-13,y-30,10,10);ctx.strokeRect(x+3,y-30,10,10);
+  }
+  if(!isUser&&(c.look.accessory==="ribbon"||c.look.accessory==="flower"||c.look.accessory==="starclip")){
+    ctx.font="13px serif";ctx.textAlign="center";
+    ctx.fillText(c.look.accessory==="ribbon"?"🎀":c.look.accessory==="flower"?"🌸":"⭐",x+15,y-44);
+  }
+  // name plate + emotion
+  const name=isUser?"You ⭐":c.name;
+  ctx.font="bold 14px sans-serif";ctx.textAlign="center";
+  const tw=ctx.measureText(name).width+18;
+  ctx.fillStyle=isUser?"rgba(233,79,146,.94)":"rgba(24,16,44,.78)";
+  ctx.beginPath();ctx.roundRect(x-tw/2,y-78,tw,21,10);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle="#fff";ctx.fillText(name,x,y-63);
+  if(!isUser){
+    const emo=a.state==="talk"?"💬":(townHour()>=23||townHour()<5)&&a.loc==="home"?"💤":
+      ({happy:"😊",love:"💗",shy:"🥺",surprised:"😮",thinking:"🤔",sad:"😢",angry:"😠"})[DB.emotions[a.id]]||"";
+    if(emo){ctx.font="15px serif";ctx.fillText(emo,x+tw/2+4,y-62);}
+    const q=rpgState().quests.find(qq=>qq.targetId===a.id);
+    if(q){ctx.font="bold 18px sans-serif";ctx.fillStyle="#ffd93d";
+      ctx.fillText("!",x,y-84+Math.sin(performance.now()/280)*3);}
+  }
+  // speech bubble
+  if(!isUser&&a.bubble&&performance.now()<a.bubbleUntil){
+    ctx.font="13.5px sans-serif";
+    const words=a.bubble.split(" "),lines=[];let cur="";
+    words.forEach(w=>{if((cur+" "+w).length>25){lines.push(cur);cur=w;}else cur=cur?cur+" "+w:w;});
+    if(cur)lines.push(cur);
+    const show=lines.slice(0,4),bw=Math.max(...show.map(l=>ctx.measureText(l).width))+20,bh=show.length*17+14;
+    const bx=clamp(x-bw/2,8,TOWN_W-bw-8),by=y-88-bh;
+    ctx.fillStyle="rgba(255,255,255,.97)";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,11);ctx.fill();
+    ctx.strokeStyle="rgba(90,60,140,.5)";ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,.97)";
+    ctx.beginPath();ctx.moveTo(x-7,by+bh-2);ctx.lineTo(x+7,by+bh-2);ctx.lineTo(x,by+bh+10);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#2e2138";show.forEach((l,i)=>ctx.fillText(l,bx+bw/2,by+19+i*17));
+  }
+}
+function drawInterior(ctx,W,H){
+  const r=rpgState(),l=locById(r.inside),night=townHour()>=19||townHour()<6;
+  px(ctx,0,0,W,H,"#241a38");
+  ctx.save();
+  const z=Math.min(W/860,H/600); ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-800,-600);
+  // floor tiles
+  for(let cy=8;cy<22;cy++)for(let cx=11;cx<29;cx++){
+    const x=cx*TILE,y=cy*TILE;
+    if(r.inside==="cafe")px(ctx,x,y,TILE,TILE,(cx+cy)%2?"#c99a6b":"#b98a5e");
+    else if(r.inside==="library")px(ctx,x,y,TILE,TILE,(cx+cy)%2?"#8a6a9e":"#7a5c8e");
+    else if(r.inside==="market")px(ctx,x,y,TILE,TILE,(cx+cy)%2?"#d9c9a8":"#cbb488");
+    else px(ctx,x,y,TILE,TILE,(cx+cy)%2?"#a88fc9":"#9a80bd");
+  }
+  // walls
+  px(ctx,440,320,720,44,shade(l.wall,-18));px(ctx,440,320,720,10,shade(l.roof,-6));
+  px(ctx,440,320,26,540,shade(l.wall,-34));px(ctx,1134,320,26,540,shade(l.wall,-34));
+  px(ctx,440,836,720,24,shade(l.wall,-34));
+  // rug
+  px(ctx,660,560,280,150,r.inside==="library"?"#5b4a8f":"#c2557a");
+  px(ctx,676,576,248,118,"rgba(255,255,255,.16)");
+  // themed furniture
+  ctx.font="34px serif";ctx.textAlign="center";
+  if(r.inside==="cafe"){
+    [[610,430],[990,430],[800,548]].forEach(([x,y])=>{px(ctx,x-70,y-22,140,52,"#8a5a3b");px(ctx,x-70,y-22,140,12,"#a9744f");
+      ctx.fillText("☕",x-30,y+16);ctx.fillText("🧁",x+28,y+16);});
+    ctx.fillText("🍰 🥐 🍞",800,392);
+  }else if(r.inside==="library"){
+    for(let i=0;i<4;i++){const x=520+i*170;px(ctx,x,378,130,74,"#5d4030");
+      for(let b=0;b<7;b++)px(ctx,x+10+b*17,388,12,52,pick(["#c2255c","#1971c2","#2f9e44","#e8590c","#7048e8","#f08c00"]));}
+    ctx.fillText("📚 🕯️ 📖",800,560);
+  }else if(r.inside==="market"){
+    [[610,430],[990,430],[800,548]].forEach(([x,y])=>{px(ctx,x-80,y-24,160,54,"#a9744f");px(ctx,x-80,y-24,160,12,"#c99a3c");});
+    ctx.fillText("🍞 ☕ 💐",610,446);ctx.fillText("📖 🧪 🎁",990,446);ctx.fillText("🧺 Market stall — tap Shop",800,564);
+  }else{
+    px(ctx,530,396,190,64,"#7a5ba6");px(ctx,530,396,190,18,"#e6dcf5");ctx.fillText("🛏️",625,440);
+    px(ctx,910,396,170,60,"#8a5a3b");ctx.fillText("🪑 📺",995,440);
+    ctx.fillText("🏠 Inn — rest here to restore energy",800,392);
+    if(Math.hypot(townUser.x-625,townUser.y-470)<130)r.energy=clamp(r.energy+0.25,0,100);
+  }
+  // windows + lamps
+  [560,800,1040].forEach(x=>{px(ctx,x-34,330,68,26,night?"#2b3a6e":"#bfe3f2");
+    px(ctx,x-3,330,6,26,"#5d4030");});
+  // exit door
+  px(ctx,762,806,76,54,"#6e4a2f");px(ctx,770,812,60,48,"#8a5a3b");
+  ctx.font="bold 16px sans-serif";ctx.fillStyle="#ffe9c9";ctx.fillText("🚪 EXIT ▼",800,800);
+  // title
+  ctx.font="bold 26px sans-serif";ctx.fillStyle="#fff";
+  ctx.fillText(l.name+"  ·  Day "+r.day+" "+townClockLabel(),800,306);
+  const inside=townAgents.filter(a=>a.loc===r.inside).sort((a,b)=>agentPos(a).y-agentPos(b).y);
+  let drawn=false;
+  inside.forEach(a=>{if(!drawn&&townUser.y<agentPos(a).y){drawAgent(ctx,townUser,true);drawn=true;}drawAgent(ctx,a,false);});
+  if(!drawn)drawAgent(ctx,townUser,true);
+  ctx.restore();
+  if(night){ctx.fillStyle="rgba(20,16,60,.18)";ctx.fillRect(0,0,W,H);}
+  drawMinimap(W,H);
+}
+function drawTown(){
+  const cv=document.getElementById("townCanvas"); if(!cv)return;
+  const wrap=document.getElementById("townWrap");
+  const W=wrap.clientWidth,H=wrap.clientHeight; if(!W||!H)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(W*dpr)){cv.width=W*dpr;cv.height=H*dpr;}
+  const ctx=cv.getContext("2d"); if(!ctx)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.imageSmoothingEnabled=false;
+  const r=rpgState();
+  if(r.inside){drawInterior(ctx,W,H);return;}
+  const h=townHour(),night=(h>=19||h<6),dusk=(h>=17&&h<19)||(h>=6&&h<8);
+  px(ctx,0,0,W,H,night?"#2e5d43":"#6fb25f");
+  ctx.save();
+  ctx.translate(W/2,H/2);ctx.scale(townCam.z,townCam.z);ctx.translate(-townCam.x,-townCam.y);
+  const vx0=townCam.x-W/2/townCam.z-60,vx1=townCam.x+W/2/townCam.z+60;
+  const vy0=townCam.y-H/2/townCam.z-60,vy1=townCam.y+H/2/townCam.z+60;
+  drawTiles(ctx,vx0,vy0,vx1,vy1,night);
+  drawFences(ctx);
+  // plaza fountain
+  ctx.fillStyle="#b8a888";ctx.beginPath();ctx.arc(800,560,54,0,7);ctx.fill();
+  ctx.fillStyle=night?"#3d8fc2":"#7ec8e3";ctx.beginPath();ctx.arc(800,560,44,0,7);ctx.fill();
+  px(ctx,788,516,24,44,"#c9b48a");
+  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=3;
+  const tNow=performance.now()/1000;
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2+tNow*.4;
+    ctx.beginPath();ctx.moveTo(800,520);ctx.quadraticCurveTo(800+Math.cos(a)*30,478,800+Math.cos(a)*40,556);ctx.stroke();}
+  ctx.font="22px serif";ctx.textAlign="center";ctx.fillText("🦆",852,238);ctx.fillText("🦢",742,196);
+  // park bench + sign
+  ctx.font="26px serif";ctx.fillText("🪑",724,932);ctx.fillText("🌸",664,866);ctx.fillText("🌻",936,952);
+  // buildings
+  LOCATIONS.filter(l=>ENTERABLE.includes(l.id)).forEach(l=>drawPixelBuilding(ctx,l,night));
+  // location labels for open areas
+  ctx.font="bold 17px sans-serif";
+  [["🌳 Park",800,792],["⛲ Plaza",800,448],["🦆 Pond",800,116]].forEach(([label,x,y])=>{
+    const tw=ctx.measureText(label).width+24;
+    ctx.fillStyle="rgba(24,16,44,.72)";ctx.beginPath();ctx.roundRect(x-tw/2,y-14,tw,27,13);ctx.fill();
+    ctx.fillStyle="#fff";ctx.fillText(label,x,y+5);});
+  // lamps
+  [[560,470],[1040,470],[560,680],[1040,680],[800,380],[300,650],[1300,650]].forEach(([x,y])=>{
+    px(ctx,x-2,y-36,5,36,"#4a405f");px(ctx,x-7,y-48,15,14,"#3a3350");
+    px(ctx,x-4,y-45,9,9,"#ffe9a8");
+    if(night||dusk){const g=ctx.createRadialGradient(x,y-40,4,x,y-40,76);
+      g.addColorStop(0,"rgba(255,220,130,.55)");g.addColorStop(1,"rgba(255,220,130,0)");
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-40,76,0,7);ctx.fill();}});
+  // depth-sorted trees + agents + player
+  const entities=[
+    ...TREES.filter(t=>t.x>vx0-60&&t.x<vx1+60&&t.y>vy0-80&&t.y<vy1+60)
+      .map(t=>({y:t.y+10,draw:()=>drawPixelTree(ctx,t,night)})),
+    ...townAgents.map(a=>({y:a.y,draw:()=>drawAgent(ctx,a,false)})),
+    {y:townUser.y,draw:()=>drawAgent(ctx,townUser,true)}
+  ].sort((a,b)=>a.y-b.y);
+  entities.forEach(e=>e.draw());
+  // ambient particles: petals/leaves by day, fireflies at night
+  particles.forEach(p=>{
+    p.x+=Math.sin(tNow*.7+p.ph)*.25+p.sp*.016; p.y+=Math.cos(tNow*.5+p.ph)*.18;
+    if(p.x>TOWN_W)p.x=0; if(p.y>TOWN_H)p.y=0; if(p.y<0)p.y=TOWN_H;
+    if(p.x<vx0||p.x>vx1||p.y<vy0||p.y>vy1)return;
+    if(night){
+      const glow=.35+.65*Math.abs(Math.sin(tNow*1.6+p.ph));
+      ctx.fillStyle="rgba(255,240,150,"+glow+")";
+      ctx.beginPath();ctx.arc(p.x,p.y,2.6*p.s,0,7);ctx.fill();
+      ctx.fillStyle="rgba(255,240,150,"+(glow*.25)+")";
+      ctx.beginPath();ctx.arc(p.x,p.y,8*p.s,0,7);ctx.fill();
+    }else{
+      ctx.fillStyle="rgba(255,183,213,.75)";
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(tNow+p.ph);
+      ctx.fillRect(-3*p.s,-2*p.s,6*p.s,4*p.s);ctx.restore();
+    }
+  });
+  ctx.restore();
+  // day/night lighting overlay + vignette
+  if(night){ctx.fillStyle="rgba(16,14,58,.36)";ctx.fillRect(0,0,W,H);}
+  else if(dusk){ctx.fillStyle="rgba(255,138,66,.17)";ctx.fillRect(0,0,W,H);}
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.78);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(10,6,26,.30)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  drawMinimap(W,H);
+}
+function initRpg(){
+  const r=rpgState(); ensureQuests();
+  if(r.inside){townUser.x=800;townUser.y=790;townCam.x=800;townCam.y=600;}
+  townCam.z=Math.max(townCam.z,0.78);
+  updateRpgHud(); renderQuestLog(); renderBag(); renderShop(); updateInteractBtn();
+  const runBtn=document.getElementById("runBtn");
+  if(runBtn){
+    const on=e=>{e.preventDefault();townUser.run=true;runBtn.classList.add("on");};
+    const off=()=>{townUser.run=false;runBtn.classList.remove("on");};
+    runBtn.addEventListener("pointerdown",on);
+    runBtn.addEventListener("pointerup",off);
+    runBtn.addEventListener("pointerleave",off);
+    runBtn.addEventListener("pointercancel",off);
+  }
+  feedAdd("🎮 RPG mode: joystick/tap to walk, hold 🏃 to run, enter buildings, do quests (📜), buy at the Market.");
+}
+
+applyTheme();renderHome();initTown();showView("town");
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }

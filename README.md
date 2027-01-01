@@ -1,6 +1,8 @@
-# NPC Chatbot — create your own 2D anime character and talk to them
+# 🏠 NPC Town — a 2D RPG town where your characters live and talk
 
-> Repository: **github.com/nikhilmalakala/npc-chatbot** — the Android package id `com.nikhilmalakala.npcchat` stays the same so updates install over the old version and saved characters/chats carry over.
+![NPC Town RPG house logo](mobile-app/icon-192.png)
+
+> Repository: **github.com/nikhilmalakala/npc-town** — the Android package id `com.nikhilmalakala.npcchat` stays the same so updates install over the old version and saved characters/chats carry over.
 
 ## Backend foundation (original NPC character data model)
 
@@ -337,9 +339,60 @@ Interactive OpenAPI documentation is available at `http://127.0.0.1:8000/docs`.
 
 ---
 
-## 📱 NPC Chatbot — Mobile App + Android APK
+## 🏘️ NPC Town (v2.1.1) — a 2D RPG town where your characters live
 
-The original NPC character engine, transformed into **NPC Chatbot**, a mobile chat app anyone can install: **you create your
+Inspired by the idea of AI-agent towns (original code and art, built from scratch here):
+NPC Town's main screen is now a **living top-down 2D town**. Your created characters
+move in and live there alongside demo townsfolk (10 residents out of the box).
+
+- **The town** — canvas map with café, library, market, homes, park, plaza fountain and
+  pond, paths, trees, lamps and a day/night cycle tint. Drag to pan, pinch to zoom,
+  minimap, pause/play and 1×/2×/4× simulation speed.
+- **Autonomous agents** — residents follow daily schedules (café mornings, library,
+  park afternoons, home at night) driven by their personality ratings, walk with
+  animated sprites using their own anime avatar, and show names + speech bubbles.
+- **They socialize on their own** — when townsfolk meet they start conversations,
+  exchange in-character lines (smart online brain when available, offline composer
+  otherwise), remember each other, and build relationship bonds. Watch it live in the
+  📰 activity feed.
+- **You live there too** — tap ground to walk, use the joystick, tap any character for
+  their profile/memories/bonds, open the existing 1:1 chat (voice + support mode
+  included), or join a group conversation already happening.
+- **Creator unchanged** — design a character (look, ratings, story) and they move into
+  town; ratings drive how social/active they are. Town state, memories and bonds persist
+  on-device (localStorage), fully offline-capable.
+- Bottom bar: **Town / Characters / Create / Chats**. Dark/light themes kept.
+
+### 🎮 RPG mode (v2.1.0)
+The town now plays like a proper **2D RPG** (original pixel-art style, drawn in code):
+- **Pixel-art tile map** — grass tiles with variation/flowers, dirt paths, animated pond,
+  fences, pixel trees with shadows, and buildings with shingled roofs, doors, lit windows
+  and sign boards (Café, Library, Market, Inn/Homes, Park, Plaza).
+- **Enterable buildings** — walk to a door (or tap it) to go inside: interior rooms with
+  themed furniture and the NPCs who are there; exit door at the bottom. The Market has a
+  shop; resting at the Inn restores energy.
+- **Chibi RPG sprites** generated from each character's hair/outfit colours, with
+  4-direction walking animation (leg/arm swing, bob), shadow, name plate, emotion icon,
+  quest "!" marker and speech bubbles.
+- **Player** — joystick + tap-to-move, hold 🏃 to run, smooth follow camera, and collision
+  with buildings, trees, pond and fountain.
+- **RPG HUD** — portrait, level + XP bar, hearts/energy, coins, day/clock, minimap.
+- **Quests & inventory** — quest log (📜) with talk-to / visit / deliver-item quests
+  rewarding coins + XP and level-ups; buy items at the Market (bread, coffee, flowers,
+  books, tonic, gifts), use them from your bag (🎒) or give them to townsfolk.
+- **RPG dialogue box** — tap a character for a bottom dialogue box with portrait,
+  typewriter text and choices (ask about their day, full chat, give gift/deliver quest
+  item, join conversation, profile).
+- **Day/night cycle** with lighting overlay, glowing lamps/windows, fireflies at night
+  and drifting petals by day; days advance and energy refills each morning.
+
+Honest limits: this is a **single-device simulation** — there is no multiplayer server
+(no Convex/backend sync), so friends each get their own town. Smart-online town lines
+are rate-limited to protect the free AI tier; offline lines are template/composer based.
+
+## 📱 NPC Town — Mobile App + Android APK
+
+The original NPC character engine, transformed into **NPC Town**, a mobile RPG town app anyone can install: **you create your
 own 2D anime character** (appearance + personality + backstory), then **chat with them** —
 in character, with emotions, memory, and rapport. Strictly 2D anime, no 3D. The app is
 creator-first: the home screen leads with "Create your character" (a 3-step wizard:
@@ -347,6 +400,9 @@ appearance → personality/ratings → name/story); the bundled characters are c
 labelled **DEMO** examples only.
 
 ### Changelog
+- **v2.1.1 (versionCode 22)** — renamed to **NPC Town** everywhere (repository, app label, in-app branding, PWA name); new **pixel-art RPG house logo** (roof, glowing windows, chimney, purple dusk) as Android launcher/adaptive/round icon, desktop icon and in-app logo; package id unchanged so it upgrades in place. Download asset is now `npc-town.apk`.
+- **v2.1.0 (versionCode 21)** — RPG upgrade: pixel-art tile town, chibi 4-direction sprites, collision, enterable buildings with interiors, RPG HUD (level/XP/hearts/coins/day), quest log + rewards, market shop + inventory, RPG dialogue box with typewriter text and choices, run button, follow camera, day/night lighting with lamps/fireflies/petals. Creator/chat/voice/support and autonomous town simulation kept.
+- **v2.0.0 (versionCode 20)** — NPC Town: living town simulation as the main experience (see above); creator, 1:1 chat, voice and support mode kept. App label now **NPC Town**, package id unchanged so it upgrades in place.
 - **v1.3 (versionCode 4)** — communication overhaul so characters talk freely instead of
   repeating fixed lines. **Smart online mode ON by default**: free anonymous AI replies
   (Pollinations, no key) with a rich character/context system prompt (character sheet,
@@ -444,7 +500,7 @@ Or simply open `mobile-app/index.html` in a browser. It's also a PWA
 (`manifest.webmanifest` + service worker) and can be installed from the browser.
 
 ### Install the Android APK
-Download **`npc-chatbot.apk`** from the [latest release](https://github.com/nikhilmalakala/npc-chatbot/releases/latest/download/npc-chatbot.apk) (link also at the bottom of this README), copy it to an Android phone
+Download **`npc-town.apk`** from the [latest release](https://github.com/nikhilmalakala/npc-town/releases/latest/download/npc-town.apk) (link also at the bottom of this README), copy it to an Android phone
 (Android 7.0 / API 24 or newer), tap it, and allow "install from unknown sources" if
 asked — it's debug-signed, which is normal for a directly-shared APK. Debug-signed; smart talking needs internet, offline mode works without.
 
@@ -470,9 +526,9 @@ The original FastAPI backend (`app/`) and React frontend (`frontend/`) are uncha
 
 ## ⬇️ Download
 
-- **📱 Android APK (v1.3):** [Download npc-chatbot.apk](https://github.com/nikhilmalakala/npc-chatbot/releases/latest/download/npc-chatbot.apk)
+- **📱 Android APK (v2.1.1 — NPC Town RPG):** [Download npc-town.apk](https://github.com/nikhilmalakala/npc-town/releases/latest/download/npc-town.apk)
   — Android 7.0+; allow "install from unknown sources" if asked (debug-signed, normal for a directly-shared APK).
-- **🗜️ Full project ZIP:** [Download source ZIP](https://github.com/nikhilmalakala/npc-chatbot/archive/refs/heads/main.zip)
+- **🗜️ Full project ZIP:** [Download source ZIP](https://github.com/nikhilmalakala/npc-town/archive/refs/heads/main.zip)
   — complete source: mobile app, Android wrapper, backend, frontend, and build script.
 
-> Maintainer note: attach `npc-chatbot.apk` to each GitHub Release so the APK link above always serves the newest build.
+> Maintainer note: attach `npc-town.apk` to each GitHub Release so the APK link above always serves the newest build.

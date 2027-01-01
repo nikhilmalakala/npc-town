@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build npc-chatbot.apk (debug-signed) without Gradle.
+# Build NPC Town APK (npc-town.apk / npc-chatbot.apk) (debug-signed) without Gradle.
 # Needs: JDK 17 (JAVA_HOME) + Android SDK platform 34 & build-tools 34 (ANDROID_HOME).
 # Defaults point at the user-space install used to build the shipped APK.
 set -euo pipefail
@@ -19,16 +19,18 @@ cp "$ROOT"/mobile-app/index.html "$ROOT"/mobile-app/manifest.webmanifest \
 "$BT/aapt2" link -o "$BUILD/unsigned.apk" -I "$ANDROID_JAR" \
   --manifest "$ROOT/android/app/src/main/AndroidManifest.xml" \
   -A "$BUILD/assets" --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 4 --version-name 1.3 "$BUILD/res.zip"
+  --version-code 22 --version-name 2.1.1 "$BUILD/res.zip"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -source 8 -target 8 -classpath "$ANDROID_JAR" \
   -d "$BUILD/classes" $(find "$ROOT/android/app/src/main/java" -name '*.java')
 "$BT/d8" --lib "$ANDROID_JAR" --min-api 24 --output "$BUILD/dex" $(find "$BUILD/classes" -name '*.class')
 cd "$BUILD/dex" && zip -q "$BUILD/unsigned.apk" classes.dex && cd "$ROOT"
 "$BT/zipalign" -f 4 "$BUILD/unsigned.apk" "$BUILD/aligned.apk"
-KEYSTORE="$BUILD/debug.keystore"
-"$JAVA_HOME/bin/keytool" -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android \
-  -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-  -dname "CN=Android Debug,O=Nikhil Malakala,C=IN" >/dev/null 2>&1
+KEYSTORE="$ROOT/android/debug.keystore"
+if [ ! -f "$KEYSTORE" ]; then
+  "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android \
+    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+    -dname "CN=Android Debug,O=Nikhil Malakala,C=IN" >/dev/null 2>&1
+fi
 "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android \
   --out "$OUT" "$BUILD/aligned.apk"
 "$BT/apksigner" verify --verbose "$OUT" | head -3
