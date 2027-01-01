@@ -1,6 +1,6 @@
 # NPC Chatbot — create your own 2D anime character and talk to them
 
-> **Suggested GitHub repository name: `npc-chatbot`** (renamed from the old NPC-engine working title; rename it in GitHub repo Settings when ready — the Android package id `com.nikhilmalakala.npcchat` stays the same so updates install over the old version and saved characters/chats carry over.)
+> Repository: **github.com/nikhilmalakala/npc-chatbot** — the Android package id `com.nikhilmalakala.npcchat` stays the same so updates install over the old version and saved characters/chats carry over.
 
 ## Backend foundation (original NPC character data model)
 
@@ -444,7 +444,7 @@ Or simply open `mobile-app/index.html` in a browser. It's also a PWA
 (`manifest.webmanifest` + service worker) and can be installed from the browser.
 
 ### Install the Android APK
-Download **`npc-chatbot.apk`** from the [latest release](https://github.com/nikhilmalakala/carector-design-and-chat-engine/releases/latest/download/npc-chatbot.apk) (link also at the bottom of this README), copy it to an Android phone
+Download **`npc-chatbot.apk`** from the [latest release](https://github.com/nikhilmalakala/npc-chatbot/releases/latest/download/npc-chatbot.apk) (link also at the bottom of this README), copy it to an Android phone
 (Android 7.0 / API 24 or newer), tap it, and allow "install from unknown sources" if
 asked — it's debug-signed, which is normal for a directly-shared APK. Debug-signed; smart talking needs internet, offline mode works without.
 
@@ -470,9 +470,9 @@ The original FastAPI backend (`app/`) and React frontend (`frontend/`) are uncha
 
 ## ⬇️ Download
 
-- **📱 Android APK (v1.3):** [Download npc-chatbot.apk](https://github.com/nikhilmalakala/carector-design-and-chat-engine/releases/latest/download/npc-chatbot.apk)
+- **📱 Android APK (v1.3):** [Download npc-chatbot.apk](https://github.com/nikhilmalakala/npc-chatbot/releases/latest/download/npc-chatbot.apk)
   — Android 7.0+; allow "install from unknown sources" if asked (debug-signed, normal for a directly-shared APK).
-- **🗜️ Full project ZIP:** [Download source ZIP](https://github.com/nikhilmalakala/carector-design-and-chat-engine/archive/refs/heads/main.zip)
+- **🗜️ Full project ZIP:** [Download source ZIP](https://github.com/nikhilmalakala/npc-chatbot/archive/refs/heads/main.zip)
   — complete source: mobile app, Android wrapper, backend, frontend, and build script.
 
 > Maintainer note: attach `npc-chatbot.apk` to each GitHub Release so the APK link above always serves the newest build.
