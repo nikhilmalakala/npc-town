@@ -22,5 +22,6 @@ dist/
 .vite/
 *.local
 *.tsbuildinfo
-
-
+android/build/
+*.apk
+*.keystore

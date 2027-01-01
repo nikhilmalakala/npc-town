@@ -1,0 +1,26 @@
+{
+  "name": "NPC Chatbot",
+  "short_name": "NPC Chatbot",
+  "description": "Create your own 2D anime character and talk to them \u2014 by text or voice. Emotions, ratings, memory and support mode, smart online talking + private offline mode.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#17102b",
+  "theme_color": "#17102b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

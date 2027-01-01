@@ -1,4 +1,8 @@
-# Universal Autonomous NPC Intelligence Engine — NPC Character Data Model
+# NPC Chatbot — create your own 2D anime character and talk to them
+
+> **Suggested GitHub repository name: `npc-chatbot`** (renamed from the old NPC-engine working title; rename it in GitHub repo Settings when ready — the Android package id `com.nikhilmalakala.npcchat` stays the same so updates install over the old version and saved characters/chats carry over.)
+
+## Backend foundation (original NPC character data model)
 
 Foundation backend service and modular character data model for the **Universal Autonomous NPC Intelligence Engine**.
 
@@ -330,3 +334,145 @@ Interactive OpenAPI documentation is available at `http://127.0.0.1:8000/docs`.
 }
 ```
 
+
+---
+
+## 📱 NPC Chatbot — Mobile App + Android APK
+
+The original NPC character engine, transformed into **NPC Chatbot**, a mobile chat app anyone can install: **you create your
+own 2D anime character** (appearance + personality + backstory), then **chat with them** —
+in character, with emotions, memory, and rapport. Strictly 2D anime, no 3D. The app is
+creator-first: the home screen leads with "Create your character" (a 3-step wizard:
+appearance → personality/ratings → name/story); the bundled characters are clearly
+labelled **DEMO** examples only.
+
+### Changelog
+- **v1.3 (versionCode 4)** — communication overhaul so characters talk freely instead of
+  repeating fixed lines. **Smart online mode ON by default**: free anonymous AI replies
+  (Pollinations, no key) with a rich character/context system prompt (character sheet,
+  ratings, emotion, support mode, memory, last 12 messages, time of day, mood trend,
+  recent topics); 12s timeout, 402/429 handled with cooldown + automatic offline
+  fallback and a subtle notice. **Easy free-key setup** in Settings: step-by-step links
+  for free Gemini (aistudio.google.com/apikey) and Groq (console.groq.com/keys),
+  one-tap presets, paste-key + Test button; your key is preferred over the free
+  service and stored only on-device. **Offline anti-repetition overhaul**: a reply is
+  never repeated verbatim in a session (used-reply tracking + recombination), a
+  combinatorial composer (opener + reflective core using your words/topic + character
+  reaction + follow-up), context estimation (time, sentiment/mood trend, topics,
+  entities), slang + Hinglish/Telugu-English understanding (yo/bro/wyd/gn, enti,
+  bagundi, arey, yaar, acha…) and typo-tolerant fuzzy matching. Brain indicator in
+  chat (Smart online / Offline / Your key), toggles in chat + Settings, first-use
+  privacy notice; crisis safety (Tele-MANAS 14416 / 112) always answered locally
+  before any API call.
+- **v1.2 (versionCode 3)** — renamed to **NPC Chatbot** everywhere (app label, in-app
+  title, PWA name; package id unchanged so it upgrades in place and saved data carries
+  over); **detailed anime avatar redesign** — anime proportions (oval face, pointed chin,
+  neck/shoulders/torso), gradient-iris eyes with lashes/highlights, layered strand hair
+  with sheen, shaded outfits (hoodie with drawstrings, sailor, dress, jacket, kimono,
+  sweater, checkered haori, sorcerer uniform), 10 hair styles (incl. spiky undercut,
+  wild long), 12 accessories (incl. ninja headband, blindfold, sun earrings, forehead
+  mark, choker), richer scenes; **anime style-inspiration presets** in the creator
+  (Ninja Hero, Demon Hunter, Gentle Sister, Cursed Sorcerer, The Strongest, Shadow
+  Summoner, Hoodie Girl — generic archetypes inspired by shonen looks, not copies) that
+  apply look + personality ratings in one tap; **voice agent** — tap 🎙 to speak to your
+  character (native Android SpeechRecognizer with mic-permission flow; Web Speech API
+  fallback in browsers), replies spoken aloud via native TextToSpeech (pitch/rate/voice
+  settings, pitch shifts with character energy/happiness, mouth animates while speaking,
+  per-message 🔊 button, auto-speak toggle).
+- **v1.1 (versionCode 2)** — relevance-first chat brain (answers what you actually said,
+  mirrors casual tone, remembers the last topic for follow-ups like "yes"/"why"; e.g.
+  *"yo go and sleep"* now gets a sleepy good-night, not a random greeting); Muse-style
+  chat interface (character drawer, clean bubbles, pill composer, collapsible avatar
+  stage); creator-first home + step-by-step creator wizard, demos demoted to examples;
+  adjustable ratings — happiness, empathy, warmth, humor, calmness, energy/talkativeness,
+  confidence, curiosity, emotion intensity — in the creator and live during chat (🎚
+  panel, or say *"be happier"* / *"be more empathetic"*); **support mode** (💗) with mood
+  check-ins, guided breathing, 5-4-3-2-1 grounding, journaling prompts, sleep wind-down
+  and empathetic support for stress/anxiety/loneliness/low mood, plus crisis safety
+  (India Tele-MANAS 14416, emergency 112) and a clear "companion, not a therapist"
+  disclaimer; old v1 saves migrate automatically.
+- **v1.0 (versionCode 1)** — first APK: character creator, 2D anime avatar, offline
+  persona chat, emotions, memory, dark/light themes, presets.
+
+### Features
+- **Character creator** — name, role/archetype, speaking style; detailed layered 2D anime
+  SVG avatar with 10 hair styles, hair/eye colours (presets + custom colour picker), skin
+  tones, 8 outfits + colours, 12 accessories (ribbon, glasses, headphones, ninja headband,
+  blindfold, sun earrings, choker, …), 6 background scenes, live preview with emotion
+  preview and a 🎲 randomiser. **Style-inspiration presets** (ninja hero / demon hunter /
+  cursed sorcerer archetypes) apply a full look + ratings in one tap.
+- **Voice agent** — tap 🎙 and speak; your character answers out loud with animated mouth.
+  Native Android speech recognition + text-to-speech in the APK (mic permission asked on
+  first use), Web Speech API fallback in browsers. Pitch / speed / voice selectable in
+  ⚙️ Settings; voice quality depends on the device speech engine, and recognition on some
+  phones needs Google voice services / internet.
+- **Personality** — warmth / humor / confidence / curiosity / calmness sliders, backstory,
+  likes, dislikes, knowledge, custom greeting. Replies are shaped by all of it.
+- **Animated avatar** — blinking eyes, hair sway, breathing idle motion, and 8 emotion
+  expressions (neutral, happy, love, shy, surprised, thinking, sad, angry) with blush,
+  hearts, sweat-drop and anger marks. You can also tap to control the emotion yourself.
+- **Chat** — typing indicator, suggested prompts, emotion + rapport meters (rapport grows
+  as you talk kindly), per-character memory (tell them *"my name is …"*, *"I like …"* and
+  they remember), persistent chat history, multiple characters, edit / duplicate / delete,
+  export & import character JSON, full backup export/import, clear chat.
+- **Smart brain (default)** — free online AI talking (Pollinations, no key needed) so
+  your character understands context and talks freely, not from fixed lines. Needs
+  internet; the free tier is rate-limited (~1 reply/45s, limited per day), so busy
+  moments fall back to the offline brain automatically. In smart mode chat text is
+  sent to the AI provider — turn Smart online off for fully private, on-device chat.
+- **Free key upgrade** — Settings has guided free Gemini / Groq key setup (links,
+  presets, test button) for faster non-stop smart replies. Key stays on-device only.
+- **Offline persona brain** — anti-repetition composer + intent detection (feelings,
+  jokes, study, slang/Hinglish/Telugu-English, typo-tolerant) with varied,
+  trait-shaped, in-character replies; never repeats the same reply in a session and
+  honestly admits factual limits. No server, no key, works offline.
+- **Dark + light themes** — whole interface restyles, choice is persisted.
+- **Support mode** — per-character 💗 toggle: mood check-in (1–10), animated guided
+  breathing, 5-4-3-2-1 grounding, journaling prompts, sleep wind-down, empathetic
+  reflective replies. A companion, not a therapist/doctor; crisis responses point to
+  Tele-MANAS 14416 (free 24×7, India) and emergency 112.
+- **Demo characters** — Aoi, Sakura, Kaito, Yuna, Ren (original characters), labelled DEMO
+  and secondary to your own creations; edit one to make it yours.
+- **Storage** — versioned `localStorage` schema on-device; in Smart online mode chat text is
+  sent to the AI provider, in Offline mode nothing leaves the phone.
+
+### Run the web app
+```bash
+cd mobile-app && python3 -m http.server 8000   # then open http://localhost:8000
+```
+Or simply open `mobile-app/index.html` in a browser. It's also a PWA
+(`manifest.webmanifest` + service worker) and can be installed from the browser.
+
+### Install the Android APK
+Download **`npc-chatbot.apk`** from the [latest release](https://github.com/nikhilmalakala/carector-design-and-chat-engine/releases/latest/download/npc-chatbot.apk) (link also at the bottom of this README), copy it to an Android phone
+(Android 7.0 / API 24 or newer), tap it, and allow "install from unknown sources" if
+asked — it's debug-signed, which is normal for a directly-shared APK. Debug-signed; smart talking needs internet, offline mode works without.
+
+### Rebuild the APK
+Needs JDK 17 + Android SDK platform 34 / build-tools 34.0.0 (no Gradle required —
+the script uses `aapt2` + `javac` + `d8` + `zipalign` + `apksigner` directly):
+```bash
+JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk ./scripts/build-apk.sh
+```
+The native shell lives in `android/` (a small WebView activity with DOM storage, a JSON
+file-picker for imports, and the `AndroidVoice` bridge: TextToSpeech + SpeechRecognizer);
+it packages `mobile-app/` as assets.
+
+### Layout
+```
+mobile-app/   standalone offline web app (index.html + manifest + icons + sw.js)
+android/      native Android WebView wrapper (MainActivity, manifest, launcher icon)
+scripts/      build-apk.sh — one-command debug APK build
+```
+The original FastAPI backend (`app/`) and React frontend (`frontend/`) are unchanged.
+
+---
+
+## ⬇️ Download
+
+- **📱 Android APK (v1.3):** [Download npc-chatbot.apk](https://github.com/nikhilmalakala/carector-design-and-chat-engine/releases/latest/download/npc-chatbot.apk)
+  — Android 7.0+; allow "install from unknown sources" if asked (debug-signed, normal for a directly-shared APK).
+- **🗜️ Full project ZIP:** [Download source ZIP](https://github.com/nikhilmalakala/carector-design-and-chat-engine/archive/refs/heads/main.zip)
+  — complete source: mobile app, Android wrapper, backend, frontend, and build script.
+
+> Maintainer note: attach `npc-chatbot.apk` to each GitHub Release so the APK link above always serves the newest build.
