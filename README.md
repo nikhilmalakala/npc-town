@@ -339,7 +339,7 @@ Interactive OpenAPI documentation is available at `http://127.0.0.1:8000/docs`.
 
 ---
 
-## 🏘️ NPC Town (v2.1.1) — a 2D RPG town where your characters live
+## 🏘️ NPC Town (v2.1.2) — a 2D RPG town where your characters live
 
 Inspired by the idea of AI-agent towns (original code and art, built from scratch here):
 NPC Town's main screen is now a **living top-down 2D town**. Your created characters
@@ -400,6 +400,7 @@ appearance → personality/ratings → name/story); the bundled characters are c
 labelled **DEMO** examples only.
 
 ### Changelog
+- **v2.1.2 (versionCode 23)** — panel closing fix: clear ✕ button on Quest Log, Bag, Market Shop, live feed, dialogue and profile/modal sheets; tap outside a panel closes it; Android Back / Escape closes the top panel; joystick/HUD dim and stop blocking while a panel is open.
 - **v2.1.1 (versionCode 22)** — renamed to **NPC Town** everywhere (repository, app label, in-app branding, PWA name); new **pixel-art RPG house logo** (roof, glowing windows, chimney, purple dusk) as Android launcher/adaptive/round icon, desktop icon and in-app logo; package id unchanged so it upgrades in place. Download asset is now `npc-town.apk`.
 - **v2.1.0 (versionCode 21)** — RPG upgrade: pixel-art tile town, chibi 4-direction sprites, collision, enterable buildings with interiors, RPG HUD (level/XP/hearts/coins/day), quest log + rewards, market shop + inventory, RPG dialogue box with typewriter text and choices, run button, follow camera, day/night lighting with lamps/fireflies/petals. Creator/chat/voice/support and autonomous town simulation kept.
 - **v2.0.0 (versionCode 20)** — NPC Town: living town simulation as the main experience (see above); creator, 1:1 chat, voice and support mode kept. App label now **NPC Town**, package id unchanged so it upgrades in place.
@@ -526,7 +527,7 @@ The original FastAPI backend (`app/`) and React frontend (`frontend/`) are uncha
 
 ## ⬇️ Download
 
-- **📱 Android APK (v2.1.1 — NPC Town RPG):** [Download npc-town.apk](https://github.com/nikhilmalakala/npc-town/releases/latest/download/npc-town.apk)
+- **📱 Android APK (v2.1.2 — NPC Town RPG):** [Download npc-town.apk](https://github.com/nikhilmalakala/npc-town/releases/latest/download/npc-town.apk)
   — Android 7.0+; allow "install from unknown sources" if asked (debug-signed, normal for a directly-shared APK).
 - **🗜️ Full project ZIP:** [Download source ZIP](https://github.com/nikhilmalakala/npc-town/archive/refs/heads/main.zip)
   — complete source: mobile app, Android wrapper, backend, frontend, and build script.

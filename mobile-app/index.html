@@ -237,6 +237,18 @@ body{padding-bottom:64px}
  border-radius:12px;padding:9px 13px;font-weight:700;font-size:13.5px}
 #dlgChoices button:active{background:#e94f92}
 @media(max-width:560px){.townHint{display:none}.hudMain{min-width:128px}}
+/* panel closing (v2.1.2): clear ✕, panels above HUD/joystick */
+.rpgPanel,#feedPanel{z-index:20;padding-right:58px}
+#dlgBox{z-index:21;padding-right:58px}
+.panelClose{position:absolute;top:8px;right:8px;width:42px;height:42px;min-width:42px;border-radius:50%;
+ background:#e94f92;color:#fff;font-size:20px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;
+ border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:30;cursor:pointer;touch-action:manipulation}
+.panelClose:active{transform:scale(.93)}
+.modal{position:relative}
+.modal>.panelClose{position:sticky;float:right;top:0;margin:-8px -8px 4px 8px}
+body.town-panel-open #joy,body.town-panel-open #rpgHud,body.town-panel-open .rpgBtns,
+body.town-panel-open #minimap,body.town-panel-open .townTools,body.town-panel-open .townHint{pointer-events:none;opacity:.35}
+.drawer{position:relative}.drawer .panelClose{position:absolute}
 
 </style>
 </head>
@@ -247,7 +259,7 @@ body{padding-bottom:64px}
     <img src="icon.svg" alt="NPC Town RPG house logo" style="width:38px;height:38px;border-radius:10px;image-rendering:pixelated">
     <div><b>NPC Town</b><div class="townClock" id="townClock">—</div></div>
     <div class="spacer"></div>
-    <button class="iconbtn" onclick="toggleFeed()" title="Live activity feed" aria-label="Activity feed">📰</button>
+    <button class="iconbtn" data-panel-toggle="feedPanel" onclick="toggleFeed()" title="Live activity feed" aria-label="Activity feed">📰</button>
     <button class="iconbtn" onclick="toggleTheme()" title="Dark / light" aria-label="Toggle theme">🌓</button>
     <button class="iconbtn" onclick="openSettings()" title="Settings" aria-label="Settings">⚙️</button>
   </div>
@@ -262,17 +274,17 @@ body{padding-bottom:64px}
     <div id="rpgHud"></div>
     <div class="rpgBtns">
       <button id="interactBtn" onclick="rpgInteract()"></button>
-      <button onclick="togglePanel('questPanel')">📜 Quests</button>
-      <button onclick="togglePanel('bagPanel')">🎒 Bag</button>
+      <button data-panel-toggle="questPanel" onclick="togglePanel('questPanel')">📜 Quests</button>
+      <button data-panel-toggle="bagPanel" onclick="togglePanel('bagPanel')">🎒 Bag</button>
       <button id="runBtn">🏃 Run</button>
     </div>
-    <div class="rpgPanel" id="questPanel"><h4>📜 Quest Log</h4><div id="questList"></div></div>
-    <div class="rpgPanel" id="bagPanel"><h4>🎒 Inventory</h4><div id="bagList"></div></div>
-    <div class="rpgPanel" id="shopPanel"><h4>🧺 Market Shop</h4><div id="shopList"></div></div>
-    <div id="feedPanel"><h4>📰 Town life — live</h4><div id="feedList"></div></div>
+    <div class="rpgPanel" id="questPanel"><button class="panelClose" aria-label="Close panel" onclick="closeTownPanel('questPanel')">✕</button><h4>📜 Quest Log</h4><div id="questList"></div></div>
+    <div class="rpgPanel" id="bagPanel"><button class="panelClose" aria-label="Close panel" onclick="closeTownPanel('bagPanel')">✕</button><h4>🎒 Inventory</h4><div id="bagList"></div></div>
+    <div class="rpgPanel" id="shopPanel"><button class="panelClose" aria-label="Close panel" onclick="closeTownPanel('shopPanel')">✕</button><h4>🧺 Market Shop</h4><div id="shopList"></div></div>
+    <div id="feedPanel"><button class="panelClose" aria-label="Close feed" onclick="closeTownPanel('feedPanel')">✕</button><h4>📰 Town life — live</h4><div id="feedList"></div></div>
     <div id="joy"><div id="joyKnob"></div></div>
     <div class="townHint">🎮 RPG: joystick / tap to walk · hold 🏃 run · enter 🚪 buildings · tap people to talk · 📜 quests</div>
-    <div id="dlgBox">
+    <div id="dlgBox"><button class="panelClose" aria-label="Close dialogue" onclick="closeDialogue()">✕</button>
       <div class="dlgTop"><div id="dlgPortrait"></div>
         <div style="min-width:0;flex:1"><div id="dlgName"></div><div id="dlgText"></div></div>
       </div>
@@ -1249,7 +1261,7 @@ $("themeBtn").onclick=toggleTheme;$("themeBtn2").onclick=toggleTheme;
 function showView(v){
   ["town","home","creator","chat"].forEach(x=>$("view-"+x).classList.toggle("active",x===v));
   document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("on",b.dataset.nav===v));
-  toggleDrawer(false);window.scrollTo({top:0});
+  toggleDrawer(false);if(typeof closeAllTownPanels==="function")closeAllTownPanels();window.scrollTo({top:0});
   if(v==="home")renderHome();
   if(v==="town"&&typeof syncTownAgents==="function"){syncTownAgents();renderFeed();}
 }
@@ -1662,8 +1674,8 @@ function toggleVoice(){
   else{stopSpeaking(true);toast("🔇 Voice replies off");}
 }
 /* ---- support tools ---- */
-function openModal(html){$("modalBody").innerHTML=html;$("modalBack").classList.add("open");}
-function closeModal(){$("modalBack").classList.remove("open");stopBreathing();}
+function openModal(html){if(typeof closeAllTownPanels==="function")closeAllTownPanels();$("modalBody").innerHTML='<button class="panelClose" aria-label="Close" onclick="closeModal()">✕</button>'+html;$("modalBack").classList.add("open");syncPanelOpenClass();}
+function closeModal(){$("modalBack").classList.remove("open");stopBreathing();if(typeof syncPanelOpenClass==="function")syncPanelOpenClass();}
 $("modalBack").addEventListener("click",e=>{if(e.target.id==="modalBack")closeModal();});
 function moodCheckin(){
   openModal(`<h3>🌡 Mood check-in</h3><p class="small muted">How are you feeling right now, honestly? 1 = really rough, 10 = great. No wrong answer.</p>
@@ -1881,7 +1893,7 @@ function renderFeed(){
   const f=townState().feed;
   el.innerHTML=f.length?f.map(x=>`<div class="feedItem"><span class="ft">${esc(x.clock)}</span> ${esc(x.text)}</div>`).join(""):'<div class="muted small">Town is waking up… characters will meet and talk here.</div>';
 }
-function toggleFeed(){document.getElementById("feedPanel").classList.toggle("open");renderFeed();}
+function toggleFeed(){toggleTownPanel("feedPanel");renderFeed();}
 function rememberTown(a,text){
   const r=agentRec(a.id); r.memories.push({ts:Date.now(),clock:townClockLabel(),text}); r.memories=r.memories.slice(-30);
   const mem=memoryOf(a.id); const fact="In NPC Town: "+text;
@@ -2362,10 +2374,65 @@ function updateRpgHud(){
     '<div class="hudRow small"><span>⚡ '+Math.round(r.energy)+'</span><span>🪙 '+r.coins+'</span>'+
     '<span>📅 Day '+r.day+'</span><span>'+townClockLabel()+'</span></div></div>';
 }
+/* ---- town overlay panels: ✕ / tap-outside / Escape / Android back ---- */
+const TOWN_PANEL_IDS=["questPanel","bagPanel","shopPanel","feedPanel"];
+let townPanelStack=[];
+function syncPanelOpenClass(){
+  const any=TOWN_PANEL_IDS.some(id=>{const el=document.getElementById(id);return el&&el.classList.contains("open");})
+    ||(document.getElementById("dlgBox")||{}).classList?.contains("open")
+    ||(document.getElementById("modalBack")||{}).classList?.contains("open");
+  document.body.classList.toggle("town-panel-open",!!any);
+}
+function closeTownPanel(id){
+  const el=document.getElementById(id); if(el)el.classList.remove("open");
+  townPanelStack=townPanelStack.filter(x=>x!==id); syncPanelOpenClass();
+}
+function closeAllTownPanels(){
+  TOWN_PANEL_IDS.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove("open");});
+  townPanelStack=[]; syncPanelOpenClass();
+}
+function openTownPanel(id){
+  closeAllTownPanels();
+  if(typeof closeDialogue==="function")closeDialogue();
+  const el=document.getElementById(id); if(el)el.classList.add("open");
+  townPanelStack=[id]; syncPanelOpenClass();
+}
+function toggleTownPanel(id){
+  const el=document.getElementById(id);
+  if(el&&el.classList.contains("open"))closeTownPanel(id); else openTownPanel(id);
+}
+function closeTopPanel(){
+  const mb=document.getElementById("modalBack");
+  if(mb&&mb.classList.contains("open")){closeModal();return true;}
+  const dlg=document.getElementById("dlgBox");
+  if(dlg&&dlg.classList.contains("open")){closeDialogue();return true;}
+  for(let i=townPanelStack.length-1;i>=0;i--){
+    const el=document.getElementById(townPanelStack[i]);
+    if(el&&el.classList.contains("open")){closeTownPanel(townPanelStack[i]);return true;}
+  }
+  for(const id of TOWN_PANEL_IDS){
+    const el=document.getElementById(id);
+    if(el&&el.classList.contains("open")){closeTownPanel(id);return true;}
+  }
+  const dr=document.getElementById("drawer");
+  if(dr&&dr.classList.contains("open")){toggleDrawer(false);return true;}
+  return false;
+}
+window.__npcTownBack=closeTopPanel;
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&closeTopPanel()){e.preventDefault();e.stopPropagation();}
+},true);
+document.addEventListener("pointerdown",e=>{
+  const open=TOWN_PANEL_IDS.some(id=>{const el=document.getElementById(id);return el&&el.classList.contains("open");})
+    ||((document.getElementById("dlgBox")||{}).classList||{contains:()=>false}).contains("open");
+  if(!open)return;
+  if(e.target.closest(".rpgPanel,#feedPanel,#dlgBox,.modalBack,[data-panel-toggle]"))return;
+  closeAllTownPanels();
+  if(typeof closeDialogue==="function")closeDialogue();
+  if(e.target.closest("#townWrap")){e.preventDefault();e.stopPropagation();}
+},true);
 function togglePanel(id){
-  ["questPanel","bagPanel","shopPanel"].forEach(p=>{
-    const el=document.getElementById(p); if(el)el.classList.toggle("open",p===id&&!el.classList.contains("open"));
-  });
+  toggleTownPanel(id);
   renderQuestLog(); renderBag(); renderShop();
 }
 function renderQuestLog(){
@@ -2438,7 +2505,7 @@ function exitBuilding(){
   townUser.tx=null; townUser.face="down";
   townCam.x=townUser.x; townCam.y=townUser.y;
   feedAdd("🚪 You left the "+l.name+".");
-  ["shopPanel"].forEach(p=>{const el=document.getElementById(p);if(el)el.classList.remove("open");});
+  closeAllTownPanels();
   updateInteractBtn(); saveTownSoon(true);
   return true;
 }
@@ -2517,7 +2584,7 @@ function openRpgDialogue(a){
     (a.convo?'<button onclick="closeDialogue();joinGroup(\''+a.id+'\')">👥 Join conversation</button>':"")+
     '<button onclick="closeDialogue();openAgentSheet(townAgents.find(x=>x.id===\''+a.id+'\'))">👤 Profile</button>'+
     '<button onclick="closeDialogue()">👋 Bye</button>';
-  box.classList.add("open");
+  closeAllTownPanels(); box.classList.add("open"); syncPanelOpenClass();
   a.bubble=line; a.bubbleUntil=performance.now()+5000;
   DB.rapport[a.id]=clamp(rapportOf(a.id)+1,0,100);
   questCheckTalk(a); saveTownSoon(true);
@@ -2525,6 +2592,7 @@ function openRpgDialogue(a){
 function closeDialogue(){
   const box=document.getElementById("dlgBox"); if(box)box.classList.remove("open");
   clearInterval(dlgTimer); dlgAgent=null;
+  if(typeof syncPanelOpenClass==="function")syncPanelOpenClass();
 }
 function dlgAsk(){
   if(!dlgAgent)return; const a=dlgAgent;

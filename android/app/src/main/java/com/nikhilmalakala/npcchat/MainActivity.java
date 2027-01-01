@@ -324,8 +324,14 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        // Close the top in-app panel (Quest Log/Bag/feed/dialogue/modal) first.
+        webView.evaluateJavascript(
+            "window.__npcTownBack ? String(window.__npcTownBack()) : 'false'",
+            value -> {
+                if (value != null && value.contains("true")) return;
+                if (webView.canGoBack()) webView.goBack();
+                else MainActivity.super.onBackPressed();
+            });
     }
 
     @Override
