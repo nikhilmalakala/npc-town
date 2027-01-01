@@ -6,7 +6,7 @@
 
 NPC Town turns character chat into a living town simulation. Residents follow daily schedules, meet each other, start conversations on their own, remember what happened, and build relationships — while you walk around town, enter buildings, complete quests, and talk to anyone you meet. Create your own character and they move into town too.
 
-> **Latest release:** v2.1.2 (Android APK) · Windows & Linux desktop builds available · Built by **Nikhil Malakala**
+> **Latest release:** v2.1.3 (Android APK) · Windows & Linux desktop builds available · Built by **Nikhil Malakala**
 
 ---
 
@@ -30,8 +30,8 @@ NPC Town turns character chat into a living town simulation. Residents follow da
 ## 🧑‍🎨 Character Creator & Chat
 
 - **Creator-first** — design a detailed 2D anime character (10 hair styles, colours, outfits, accessories, scenes, style-inspiration presets), set personality ratings (happiness, empathy, warmth, humor, calmness, energy, confidence, curiosity), write their story — then they move into town.
-- **In-character chat** — emotions, rapport meter, per-character memory, persistent history, suggested prompts, export/import character JSON.
-- **Voice agent** — speak to your character and hear spoken replies (native Android speech recognition + text-to-speech, Web Speech fallback in browsers).
+- **In-character chat** — emotions, rapport meter, per-character memory, persistent history, suggested prompts, export/import character JSON. Full-width responsive chat on phones (v2.1.3 layout fix: header, meters, message bubbles and composer no longer squeeze into a narrow column).
+- **Voice agent with gendered voices** — speak to your character and hear spoken replies (native Android speech recognition + text-to-speech, Web Speech fallback in browsers). Male characters speak with a male voice / lower pitch, female characters with a female voice / higher pitch, neutral stays in between — pick female / male / neutral in the creator; existing characters are matched automatically.
 - **Support mode** — mood check-ins, guided breathing, 5-4-3-2-1 grounding, journaling prompts, and sleep wind-down, with crisis safety resources (India Tele-MANAS 14416, emergency 112). A companion, not a therapist.
 - **Dark + light themes**, adjustable ratings live during chat.
 
@@ -40,8 +40,10 @@ NPC Town turns character chat into a living town simulation. Residents follow da
 Three layers, in order:
 
 1. **Your own free key (optional)** — guided Gemini / Groq setup in Settings for fast, unlimited smart replies. Key stays on-device only.
-2. **Smart online (default)** — free anonymous AI replies with a rich character/context prompt, so characters talk freely instead of repeating fixed lines. Rate-limited free tier; falls back automatically.
+2. **Smart online (default)** — free anonymous AI replies with a rich character/context prompt (personality, ratings, backstory, memory, mood, time of day + recent history), so characters talk freely instead of repeating fixed lines. v2.1.3 uses a **provider chain with retry**: a fast free provider first, then Pollinations as backup, respecting its rate-limit slot — no long cooldown blocking smart mode anymore, and the chat header shows the live status (thinking / retrying / busy).
 3. **Offline persona brain** — anti-repetition composer with intent detection, slang/Hinglish/Telugu-English understanding, and typo tolerance. Fully private, works with no internet.
+
+**Intent handling (v2.1.3):** replies match what you actually said — "bye" gets a goodbye, thanks gets a warm acknowledgement, questions get answered, feelings get responded to. Smart replies that ignore your intent (e.g. a generic greeting back to a non-greeting) are rejected and retried, then the strengthened offline brain answers with proper, varied lines instead of fixed repeats.
 
 Crisis-safety responses are always generated locally before any API call.
 
@@ -60,7 +62,7 @@ Crisis-safety responses are always generated locally before any API call.
 | Android app | Native WebView wrapper (Java), voice bridge (TTS + SpeechRecognizer) |
 | Desktop app | Electron (Windows portable + Linux AppImage) |
 | Storage | On-device `localStorage` (versioned schema, migration-safe) |
-| AI chat | Pollinations (free smart tier), optional Gemini/Groq key, offline composer |
+| AI chat | Free-provider chain (APIsFreeLLM → Pollinations backup) with retry + intent validation, optional Gemini/Groq key, offline composer |
 | Backend foundation | FastAPI + Pydantic v2 + SQLAlchemy (original NPC data model, `app/`) |
 
 ## 🚀 Run It
@@ -117,6 +119,7 @@ npc-town/
 
 ## 📝 Changelog (recent)
 
+- **v2.1.3** — Chat layout fix (full-width chat on phones, responsive header/composer) + gendered voices (female/male/neutral selector in creator, matching pitch & device voice), smarter replies (free-provider chain with retry + intent validation, stronger offline intents).
 - **v2.1.2** — Panel closing fix: ✕ buttons on Quest Log/Bag/Shop/feed/dialogue, tap-outside and Android Back close panels.
 - **v2.1.1** — Renamed to **NPC Town** everywhere; pixel-art RPG house logo.
 - **v2.1.0** — RPG upgrade: pixel town, enterable buildings, quests/inventory, HUD, dialogue box, day/night.
@@ -141,5 +144,5 @@ GitHub: [@nikhilmalakala](https://github.com/nikhilmalakala)
 
 ## ⬇️ Download
 
-- **📱 Android APK (v2.1.2):** [Download npc-town.apk](https://github.com/nikhilmalakala/npc-town/releases/latest/download/npc-town.apk)
+- **📱 Android APK (v2.1.3):** [Download npc-town.apk](https://github.com/nikhilmalakala/npc-town/releases/latest/download/npc-town.apk)
 - **🗜️ Source ZIP:** [Download main.zip](https://github.com/nikhilmalakala/npc-town/archive/refs/heads/main.zip)

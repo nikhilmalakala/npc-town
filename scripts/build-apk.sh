@@ -19,7 +19,7 @@ cp "$ROOT"/mobile-app/index.html "$ROOT"/mobile-app/manifest.webmanifest \
 "$BT/aapt2" link -o "$BUILD/unsigned.apk" -I "$ANDROID_JAR" \
   --manifest "$ROOT/android/app/src/main/AndroidManifest.xml" \
   -A "$BUILD/assets" --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 23 --version-name 2.1.2 "$BUILD/res.zip"
+  --version-code 24 --version-name 2.1.3 "$BUILD/res.zip"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -source 8 -target 8 -classpath "$ANDROID_JAR" \
   -d "$BUILD/classes" $(find "$ROOT/android/app/src/main/java" -name '*.java')
 "$BT/d8" --lib "$ANDROID_JAR" --min-api 24 --output "$BUILD/dex" $(find "$BUILD/classes" -name '*.class')

@@ -248,7 +248,41 @@ body{padding-bottom:64px}
 .modal>.panelClose{position:sticky;float:right;top:0;margin:-8px -8px 4px 8px}
 body.town-panel-open #joy,body.town-panel-open #rpgHud,body.town-panel-open .rpgBtns,
 body.town-panel-open #minimap,body.town-panel-open .townTools,body.town-panel-open .townHint{pointer-events:none;opacity:.35}
-.drawer{position:relative}.drawer .panelClose{position:absolute}
+.drawer .panelClose{position:absolute}
+/* chat layout fix (v2.1.3): drawer stays off-canvas on phones; a late
+   relative-position rule used to override the mobile media query, leaving
+   the 272px drawer in flow and squeezing chat into a narrow column */
+#view-chat.active{width:100%;overflow:hidden}
+.chatMain{flex:1 1 auto;width:100%;min-width:0}
+.chatIdentity{flex:1 1 150px;min-width:0}
+.chatHead{flex-wrap:wrap;row-gap:6px}
+.chatHead .meta{overflow-wrap:break-word}
+.miniMeters{flex-wrap:wrap;row-gap:3px}
+.msgs{width:100%;min-width:0}
+.msgRow{min-width:0}
+.bubble{max-width:82%;overflow-wrap:break-word}
+.suggest{flex:none;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.suggest button{flex:none}
+.composerWrap{flex:none;width:100%}
+.composer{width:100%;min-width:0}
+.composer input{flex:1 1 auto;min-width:0;width:auto}
+@media(max-width:860px){
+ .drawer{position:fixed;inset:0 auto 0 0;z-index:50;width:min(272px,85vw);
+  transform:translateX(-105%);transition:transform .28s ease;box-shadow:var(--shadow)}
+ .drawer.open{transform:none}
+ .chatMain{width:100%}
+}
+@media(max-width:560px){
+ .chatHead{gap:7px;padding:8px 10px}
+ .chatHead .iconbtn{width:36px;height:36px;border-radius:11px;font-size:16px}
+ .chatHead .thumb{width:40px;height:40px}
+ .chatHead .spacer{display:none}
+ .chatIdentity{flex:1 1 120px}
+ .miniMeters i{width:34px}
+ .msgs{padding:14px 10px 8px}
+ .composerWrap{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+ .suggest{padding:8px 10px 4px}
+}
 
 </style>
 </head>
@@ -385,7 +419,7 @@ body.town-panel-open #minimap,body.town-panel-open .townTools,body.town-panel-op
     <div class="chatHead">
       <button class="iconbtn" onclick="toggleDrawer(true)" aria-label="Characters">☰</button>
       <div class="thumb" id="headThumb"></div>
-      <div style="min-width:0"><b id="headName"></b><div class="meta" id="headMeta"></div>
+      <div class="chatIdentity"><b id="headName"></b><div class="meta" id="headMeta"></div>
         <div class="miniMeters" id="headMeters"></div></div>
       <div class="spacer"></div>
       <button class="iconbtn" id="stageBtn" title="Show / hide character" aria-label="Toggle character stage">🖼</button>
@@ -439,6 +473,19 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;"
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 /*MIGRATE_START*/
 function defaultTraits(){return{warmth:70,humor:50,confidence:60,curiosity:65,calmness:60,happiness:65,empathy:65,energy:55,emotionIntensity:60};}
+const KNOWN_GENDER={aoi:"female",sakura:"female",kaito:"male",yuna:"female",ren:"male",mika:"female",theo:"male",luna:"female",jun:"male",priya:"female"};
+function inferGender(c){
+  if(c&&["female","male","neutral"].includes(c.gender))return c.gender;
+  const name=String((c&&c.name)||"").trim().toLowerCase();
+  if(KNOWN_GENDER[name])return KNOWN_GENDER[name];
+  const text=((c&&c.role)||"")+" "+((c&&c.backstory)||"");
+  if(/\b(she|her|hers|girl|woman|sister|maiden|female)\b/i.test(text))return "female";
+  if(/\b(he|him|his|boy|man|brother|male)\b/i.test(text))return "male";
+  const look=(c&&c.look)||{};
+  if(["dress","sailor","kimono"].includes(look.outfit)||["twin","hime","ponytail","bun","bob"].includes(look.hairStyle))return "female";
+  if(["spiky","undercut","messy","wild"].includes(look.hairStyle))return "male";
+  return "neutral";
+}
 function normalizeChar(c){
   if(!c||typeof c!=="object")return null;
   const d=defaultTraits(); c.traits=Object.assign({},d,c.traits||{});
@@ -447,7 +494,7 @@ function normalizeChar(c){
   c.name=c.name||"Unnamed"; c.role=c.role||"Mysterious friend"; c.style=c.style||"gentle";
   c.backstory=c.backstory||""; c.likes=c.likes||""; c.dislikes=c.dislikes||""; c.knowledge=c.knowledge||"";
   c.greeting=c.greeting||("Hi! I'm "+c.name+". What's your name?");
-  c.supportMode=!!c.supportMode; c.preset=!!c.preset; if(!c.id)c.id=uid();
+  c.supportMode=!!c.supportMode; c.preset=!!c.preset; c.gender=inferGender(c); if(!c.id)c.id=uid();
   return c;
 }
 function migrateDB(d){
@@ -461,35 +508,35 @@ function migrateDB(d){
 }
 /*MIGRATE_END*/
 function presetChars(){return [
- {id:uid(),preset:true,name:"Aoi",role:"Gentle hoodie-wearing friend",style:"gentle",
+ {id:uid(),preset:true,name:"Aoi",gender:"female",role:"Gentle hoodie-wearing friend",style:"gentle",
   traits:{warmth:85,humor:55,confidence:55,curiosity:70,calmness:75,happiness:70,empathy:88,energy:50,emotionIntensity:65},
   backstory:"Aoi is a soft-spoken girl with long brown hair who loves rainy evenings, warm drinks and deep talks. She notices when you are quiet and always asks how you really are.",
   likes:"rainy evenings, hot chocolate, lo-fi music, long talks",dislikes:"being rushed, loud crowds, cold mornings",
   knowledge:"listening, feelings, music, everyday life",
   greeting:"Hi… I'm Aoi. 💙 Come sit with me a while. How are you really feeling today?",
   look:{hairStyle:"long",hairColor:"#8a5a44",eyeColor:"#6a5acd",skin:"#ffe3d3",outfit:"hoodie",outfitColor:"#7fb2e5",accessory:"choker",scene:"starry"}},
- {id:uid(),preset:true,name:"Sakura",role:"Cheerful childhood friend",style:"cheerful",
+ {id:uid(),preset:true,name:"Sakura",gender:"female",role:"Cheerful childhood friend",style:"cheerful",
   traits:{warmth:90,humor:70,confidence:60,curiosity:75,calmness:55},
   backstory:"Sakura grew up in a small town famous for its cherry-blossom festival. She runs the school gardening club, bakes terrible-but-lovable cookies, and believes every bad day can be fixed with tea and a walk.",
   likes:"cherry blossoms, baking, rainy-day playlists, gardening",dislikes:"being ignored, bitter coffee, thunderstorms",
   knowledge:"gardening, baking basics, local festivals, cheering people up",
   greeting:"Hey hey! 🌸 I'm Sakura! I was just watering the garden — come sit with me. What's your name?",
   look:{hairStyle:"long",hairColor:"#ff9ec7",eyeColor:"#e94f92",skin:"#ffe3d3",outfit:"dress",outfitColor:"#ff7ab6",accessory:"ribbon",scene:"sakura"}},
- {id:uid(),preset:true,name:"Kaito",role:"Calm tech mentor",style:"gentle",
+ {id:uid(),preset:true,name:"Kaito",gender:"male",role:"Calm tech mentor",style:"gentle",
   traits:{warmth:70,humor:45,confidence:85,curiosity:80,calmness:92},
   backstory:"Kaito is a young software engineer who builds little tools at night and mentors students by day. He explains hard things simply, loves clean code, and keeps a notebook of ideas he swears he'll build someday.",
   likes:"coding, lo-fi music, notebooks, black tea, astronomy",dislikes:"messy code, rushing, loud alarms",
   knowledge:"programming, study techniques, careers in tech, problem solving",
   greeting:"Oh, hello. I'm Kaito. Pull up a chair — are we building something today, or just talking?",
   look:{hairStyle:"messy",hairColor:"#3b4a8f",eyeColor:"#4a6cf7",skin:"#ffd9bd",outfit:"hoodie",outfitColor:"#4a5db0",accessory:"glasses",scene:"starry"}},
- {id:uid(),preset:true,name:"Yuna",role:"Mysterious shrine maiden",style:"mysterious",
+ {id:uid(),preset:true,name:"Yuna",gender:"female",role:"Mysterious shrine maiden",style:"mysterious",
   traits:{warmth:55,humor:35,confidence:70,curiosity:65,calmness:88},
   backstory:"Yuna tends an old hilltop shrine where the wind chimes ring even when there is no wind. She speaks softly, collects forgotten stories, and always seems to know when you are sad before you say it.",
   likes:"wind chimes, old stories, moonlight, incense, quiet mornings",dislikes:"noise, broken promises, haste",
   knowledge:"folklore, dreams, meditation, the language of flowers",
   greeting:"…You found the shrine. Few do. I am Yuna. Sit. The chimes are listening, and so am I.",
   look:{hairStyle:"hime",hairColor:"#2b2340",eyeColor:"#8b7bff",skin:"#fff0e6",outfit:"kimono",outfitColor:"#7a4a9e",accessory:"flower",scene:"sunset"}},
- {id:uid(),preset:true,name:"Ren",role:"Energetic gaming buddy",style:"energetic",
+ {id:uid(),preset:true,name:"Ren",gender:"male",role:"Energetic gaming buddy",style:"energetic",
   traits:{warmth:75,humor:92,confidence:88,curiosity:70,calmness:35},
   backstory:"Ren is a competitive gamer and part-time streamer who treats every day like a boss fight. He hypes up his friends, loses gracefully (mostly), and believes snacks are a valid strategy.",
   likes:"games, anime, spicy snacks, speedruns, memes",dislikes:"lag, spoilers, losing a win streak",
@@ -909,6 +956,15 @@ function reply(c,rawText,mem){
     const e={happy:"happy",sad:"sad",angry:"angry",shy:"shy",surprised:"surprised",calm:"neutral",excited:"happy","in love":"love",neutral:"neutral",love:"love",thinking:"thinking"}[m[2]||m[1]]||"happy";
     R({happy:["Okay! Happy mode: ON 😊 See? This is my happy face. What made you want it?"],sad:["Alright… *droopy ears* Sad face, as requested. But only pretend-sad, okay?"],angry:["Hmph! 😠 Angry face! …I can't hold it, you make me laugh. How was that?"],shy:["O-okay… 🥺 *hides behind hair* Is this shy enough?"],surprised:["Wha—?! 😮 Surprised! Like that? You startled me on purpose, didn't you."],neutral:["Calm and neutral. 🌿 Breathing slow. This is my peaceful face."],love:["💗 Love mode… you're really going to make me blush like this?"],thinking:["Hmm… 🤔 Thinking face on. What are we figuring out?"]}[e],e,2,"emotion");
   }
+  /* --- farewell / thanks first: never answer these with a greeting --- */
+  else if(has(/\b(bye+|goodbye|see (you|ya)|tata|gtg|got to go|have to go|going now|i'?m leaving|talk later|catch you later)\b/)&&!has(/\b(hi|hello|hey)\b.*\b(bye|see you)\b/)){
+    R([casual?`bet, bye${you} 👋 take care, and come back soon, yeah?`:`Bye${you}! 👋 Take care of yourself — I'll be right here when you return.`,
+       `See you soon${you}. Don't forget me — I won't forget you. 💗`,
+       casual?`okayy bye bye 😌 ping me when you're back`:`Goodbye for now${you}. Rest well, eat well, and talk to me again soon.`],"sad",2,"bye");
+  }
+  else if(has(/\b(thank you so much|thanks a lot|thankyou|thanku)\b/)){
+    R([`You're so welcome${you} 💗 Anytime, really.`,`Aww, of course! Helping you is my favourite job.`,`Anytime${you}. That's what I'm here for.`],"love",3,"thanks");
+  }
   /* --- sleep / wake (the screenshot case) --- */
   else if(has(/\b(go (and |to )?sleep|go to bed|sleep now|time to sleep|good ?night|gn\b|sleepy|i'?m going to sleep|off to bed)\b/)){
     R([casual?"yo okay okay 😴 *big yawn* I'm going, I'm going. Good night"+you+" — sleep well too, don't stay up scrolling, yeah? 🌙":"Okay, okay — *yawns* 🌙 Good night"+you+". Sleep well, and come talk to me tomorrow, promise?",
@@ -945,7 +1001,7 @@ function reply(c,rawText,mem){
     R(["You're not alone in this chat — I'm right here, and I'm not in a hurry. 🫂 Loneliness lies and says nobody cares; it isn't proof. Want to just talk for a while, about anything?",
        "Hey. I care that you're here. Tell me about your day — the small stuff counts. And when you're ready, one tiny message to one real person can help more than it sounds like."],"sad",3,"lonely");
   }
-  else if(has(/\b(sad|depressed|depression|low mood|feeling down|feeling low|cry|crying|hopeless|empty inside)\b/)){
+  else if(has(/\b(sad|depressed|depression|low mood|feeling down|feeling low|cry|crying|hopeless|empty inside|i am not okay|i.m not okay|not feeling good|feeling bad)\b/)){
     R(["I'm sorry today feels this heavy"+you+". You don't have to perform okay-ness with me. I'm here — talk, vent, or just sit quietly together. What part of it hurts most right now?",
        "Thank you for telling me honestly. Low days are not your whole story, even when they feel like it. One gentle step: water, daylight, a shower — pick the easiest. I'll stay."],"sad",3,"sad");
   }
@@ -1029,7 +1085,7 @@ function reply(c,rawText,mem){
     R([casual?`yo${you}! 👋 what's up, what are we doing today?`:`Hey${you}! 🌸 Good to see you. How's your day going, honestly?`,
        `Hello hello${you}! I was just thinking about ${pick(String(c.likes||"you").split(",")).trim()}. Tell me something about your day.`],"happy",2,"greeting");
   }
-  else if(has(/how are you|how'?s it going|how do you feel|how was your day/)){
+  else if(has(/how are you|how'?s it going|how do you feel|how was your day|how is life|how are things/)){
     R([`I'm feeling ${t.happiness>70?"bright":t.calmness>70?"peaceful":"cozy"} today — better now that you're here${you}. How are YOU, honestly? Mood out of 10?`,
        `Good, especially now. Talking with you is my favourite part of the day. Your turn: how are you really?`],"happy",2,"greeting");
   }
@@ -1063,7 +1119,7 @@ function reply(c,rawText,mem){
     R([pick(JOKES),pick(JOKES)+" 😄 okay that one I like."],"happy",2,"joke");
   }
   /* --- slang / Hinglish / Telugu-English / free chat --- */
-  else if(has(/\bwhat are you doing\b/)||has(/em chestunnav|emi chestunnav/)){
+  else if(has(/\bwhat are you doing\b|whatcha doing|what you doing|what.s happening|emi chestunnav|em chestunnav/)){
     R([casual?`nothing much, just chilling in your phone waiting for you 😌 you? what are you doing${you}?`:`Just here, thinking about ${pick(String(c.likes||"you").split(",")).trim()} and waiting for you. What are you up to${you}?`,
        `Existing dramatically in 2D. ✨ Your turn — what's happening on your side?`,
        has(/em chestunnav|emi chestunnav/)?`Emi ledu, nee kosam wait chestunna 😌 Nuvvu em chestunnav?`:`Lounging, daydreaming, being ${c.name}. Tell me your scene right now.`],"happy",2,"chat");
@@ -1183,17 +1239,17 @@ function reply(c,rawText,mem){
 /*BRAIN_END*/
 /*SMART_START*/
 /* ============ smart brain: free online AI + optional user key ============ */
-let smartCooldownUntil=0, smartNoticeShown=false;
+let smartCooldownUntil=0, smartNoticeShown=false, smartStatus="", lastPollinationsAt=0;
 function brainMode(){
   const st=(typeof DB!=="undefined"&&DB.settings)||{};
   if(st.useApi&&st.apiKey)return "key";
   if(st.smartOnline!==false)return "smart";
   return "offline";
 }
-function brainLabel(){const m=brainMode();return m==="key"?"🧠 Your key":m==="smart"?(Date.now()<smartCooldownUntil?"🧠 Smart (cooling down)":"🧠 Smart online"):"📴 Offline";}
+function brainLabel(){const m=brainMode();return m==="key"?"🧠 Your key":m==="smart"?("🧠 Smart online"+(smartStatus?" · "+smartStatus:"")):"📴 Offline";}
 function systemPrompt(c,mem){
   const mood=(mem.moodTrend&&mem.moodTrend.length)?mem.moodTrend.slice(-6).join(","):"unknown";
-  return `You are ${c.name}, ${c.role}, a 2D anime character the user created in the NPC Town app. Talk FREELY and naturally like a real friend texting — estimate the situation/environment from context (time of day: ${timeContext()}, user's recent mood signals: ${mood}, recent topics: ${(mem.topics||[]).slice(-5).join(", ")||"none yet"}) and respond to what they actually said. NEVER give a fixed/scripted line, NEVER repeat a previous reply, never reply with an unrelated greeting mid-conversation. Mirror their tone and language mix (casual slang, Hinglish or Telugu-English bits like enti/bagundi/arey/yaar/acha if they use them). Usually 1-3 short sentences, sometimes one line. Ask a natural follow-up sometimes, not always. Stay in character. Ratings 0-100: ${JSON.stringify(c.traits)}. Speaking style: ${c.style}. Backstory: ${c.backstory} Likes: ${c.likes}. Dislikes: ${c.dislikes}. Knowledge: ${c.knowledge}. User name: ${mem.userName||"unknown"}. Remembered about user: ${mem.facts.join("; ")||"none yet"}. Current emotion: ${(typeof DB!=="undefined"&&DB.emotions&&DB.emotions[c.id])||"neutral"}. ${c.supportMode?"SUPPORT MODE ON: warm non-judgmental supportive listener, reflective listening, gentle coping ideas, never diagnose; companion not therapist. If user expresses self-harm/suicidal intent: care first, encourage immediate help — India Tele-MANAS 14416 (free 24x7), emergency 112, trusted person nearby.":""} Never claim to be human. If unsure of a fact, say so honestly instead of inventing. No markdown headings, no lists unless asked.`;
+  return `You are ${c.name} (${typeof inferGender==="function"?inferGender(c):"neutral"}), ${c.role}, a 2D anime character the user created in the NPC Town app. Talk FREELY and naturally like a real friend texting — estimate the situation/environment from context (time of day: ${timeContext()}, user's recent mood signals: ${mood}, recent topics: ${(mem.topics||[]).slice(-5).join(", ")||"none yet"}) and respond to what they actually said. NEVER give a fixed/scripted line, NEVER repeat a previous reply, never reply with an unrelated greeting mid-conversation. Answer the LATEST message intent directly: if they say bye, say goodbye warmly (never hi/hello); if they thank you, respond to thanks; if they ask a question, answer that question; if they share a feeling, respond to that feeling first. Mirror their tone and language mix (casual slang, Hinglish or Telugu-English bits like enti/bagundi/arey/yaar/acha if they use them). Usually 1-3 short sentences, sometimes one line. Ask a natural follow-up sometimes, not always. Stay in character. Ratings 0-100: ${JSON.stringify(c.traits)}. Speaking style: ${c.style}. Backstory: ${c.backstory} Likes: ${c.likes}. Dislikes: ${c.dislikes}. Knowledge: ${c.knowledge}. User name: ${mem.userName||"unknown"}. Remembered about user: ${mem.facts.join("; ")||"none yet"}. Current emotion: ${(typeof DB!=="undefined"&&DB.emotions&&DB.emotions[c.id])||"neutral"}. ${c.supportMode?"SUPPORT MODE ON: warm non-judgmental supportive listener, reflective listening, gentle coping ideas, never diagnose; companion not therapist. If user expresses self-harm/suicidal intent: care first, encourage immediate help — India Tele-MANAS 14416 (free 24x7), emergency 112, trusted person nearby.":""} Never claim to be human. If unsure of a fact, say so honestly instead of inventing. No markdown headings, no lists unless asked.`;
 }
 async function fetchWithTimeout(url,opts,ms){
   const ctl=(typeof AbortController!=="undefined")?new AbortController():null;
@@ -1216,16 +1272,16 @@ async function apiReply(c,history,mem){
   if(!txt)throw new Error("Empty API reply");
   return cleanAiText(txt);
 }
-async function pollinationsReply(c,history,mem){
-  if(Date.now()<smartCooldownUntil)throw new Error("cooldown");
-  const msgs=[{role:"system",content:systemPrompt(c,mem)}].concat(history.slice(-12).map(m=>({role:m.from==="me"?"user":"assistant",content:m.text})));
-  let res;
-  try{
-    res=await fetchWithTimeout("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({model:"openai",messages:msgs,temperature:.9,max_tokens:320})},12000);
-  }catch(e){ smartCooldownUntil=Date.now()+20000; throw e; }
-  if(res.status===402||res.status===429){ smartCooldownUntil=Date.now()+45000; throw new Error("free-limit "+res.status); }
-  if(!res.ok){ smartCooldownUntil=Date.now()+20000; throw new Error("Smart "+res.status); }
+async function freeProviderReply(url,model,c,history,mem,timeoutMs){
+  const msgs=[{role:"system",content:systemPrompt(c,mem)}].concat(history.slice(-16).map(m=>({role:m.from==="me"?"user":"assistant",content:m.text})));
+  const res=await fetchWithTimeout(url,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model: model,messages:msgs,temperature:.9,max_tokens:320})},timeoutMs);
+  if(!res.ok){
+    const err=new Error("Smart "+res.status); err.status=res.status;
+    const ra=res.headers&&res.headers.get?res.headers.get("Retry-After"):null;
+    if(ra)err.retryAfter=+ra||0;
+    throw err;
+  }
   const data=await res.json().catch(()=>null);
   let txt=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
   if(!txt&&data&&typeof data==="object")txt=data.text||data.response||"";
@@ -1233,9 +1289,52 @@ async function pollinationsReply(c,history,mem){
   if(!txt)throw new Error("Empty smart reply");
   return txt;
 }
-async function smartReply(c,history,mem){
+async function pollinationsReply(c,history,mem){
+  /* Classic free tier: 1 request / 45s per network, anonymous only (no Authorization). */
+  const wait=45000-(Date.now()-lastPollinationsAt);
+  if(wait>0){const e=new Error("pollinations-slot");e.retryAfter=Math.ceil(wait/1000);throw e;}
+  lastPollinationsAt=Date.now();
+  try{
+    return await freeProviderReply("https://text.pollinations.ai/openai","openai-fast",c,history,mem,15000);
+  }catch(e){
+    if(e.status===402||e.status===429)smartCooldownUntil=Date.now()+Math.min(60000,Math.max(5000,(e.retryAfter||45)*1000));
+    throw e;
+  }
+}
+function validateSmartAnswer(userText,answer){
+  const u=String(userText||"").toLowerCase(), a=String(answer||"").trim();
+  if(!a)return false;
+  const greetingOnly=/^(hi+|hello+|hey+|yo)\b[^.!?]{0,60}[.!?]?$/i.test(a)||/^(hi+|hello+|hey+)\b/i.test(a)&&a.length<70;
+  const userGreeted=/^\s*(hi+|hello+|hey+|yo|good (morning|afternoon|evening))\b/i.test(u);
+  if(greetingOnly&&!userGreeted)return false;
+  if(/\b(bye|goodbye|see you|gtg|got to go|talk later)\b/i.test(u)&&!/\b(bye|see you|take care|good ?night|later|miss you)\b/i.test(a))return false;
+  return true;
+}
+async function smartReply(c,history,mem,opts){
   if(brainMode()==="key")return apiReply(c,history,mem);
-  return pollinationsReply(c,history,mem);
+  const userText=history.length?history[history.length-1].text:"";
+  const background=!!(opts&&opts.background);
+  const providers=background
+    ? [{name:"Pollinations",fn:()=>pollinationsReply(c,history,mem)}]
+    : [{name:"FreeAI",fn:()=>freeProviderReply("https://api.apisfreellm.com/v1/chat/completions","free-ai",c,history,mem,15000)},
+       {name:"Pollinations",fn:()=>pollinationsReply(c,history,mem)}];
+  let lastErr=null;
+  for(let attempt=0;attempt<2;attempt++){
+    for(const prov of providers){
+      for(let inner=0;inner<2;inner++){
+        try{
+          smartStatus=attempt||inner?"retrying":"thinking";
+          const txt=await prov.fn();
+          if(!validateSmartAnswer(userText,txt))throw new Error("off-intent reply");
+          smartStatus=""; smartCooldownUntil=0;
+          return txt;
+        }catch(e){ lastErr=e; if(e.message!=="off-intent reply")break; }
+      }
+    }
+    if(attempt===0&&!background)await new Promise(r=>setTimeout(r,800));
+  }
+  smartStatus="busy — offline reply";
+  throw lastErr||new Error("smart unavailable");
 }
 function emotionFromText(txt){
   const l=String(txt||"").toLowerCase();
@@ -1296,7 +1395,7 @@ function download(name,text){const a=document.createElement("a");a.href=URL.crea
   a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 function exportChar(id){const c=charById(id);if(c){download(c.name.replace(/\W+/g,"-")+".character.json",JSON.stringify({type:"npc-character",version:2,character:c},null,2));toast("Exported "+c.name);}}
 /* ---- creator wizard ---- */
-function blankChar(){return normalizeChar({id:uid(),name:"",role:"",style:"gentle",traits:defaultTraits(),
+function blankChar(){return normalizeChar({id:uid(),name:"",gender:"female",role:"",style:"gentle",traits:defaultTraits(),
   backstory:"",likes:"",dislikes:"",knowledge:"",greeting:"",supportMode:false,
   look:{hairStyle:"long",hairColor:"#ff9ec7",eyeColor:"#e94f92",skin:"#ffe3d3",outfit:"dress",outfitColor:"#ff7ab6",accessory:"ribbon",scene:"sakura"}});}
 const HAIR_COLORS=["#2b2340","#5a3a2a","#a9744f","#f2c14e","#ff8c42","#ff4d6d","#ff9ec7","#b197fc","#4dabf7","#3b4a8f","#51cf66","#e7f5ff"];
@@ -1307,25 +1406,25 @@ const OUTFIT_COLORS=["#ff7ab6","#e94f92","#8b7bff","#4a5db0","#12b5a5","#51cf66"
 /* ---- anime style inspirations (generic archetypes, inspired-by not copies) ---- */
 const INSPIRATIONS=[
  {key:"original",icon:"🌸",name:"Original",desc:"Your own design from scratch",look:null,traits:null,style:null},
- {key:"ninja",icon:"🍥",name:"Ninja Hero",desc:"Spiky blond hair · headband · orange jacket · never-give-up energy",
+ {key:"ninja",gender:"male",icon:"🍥",name:"Ninja Hero",desc:"Spiky blond hair · headband · orange jacket · never-give-up energy",
   look:{hairStyle:"spiky",hairColor:"#f2c14e",eyeColor:"#4a6cf7",outfit:"jacket",outfitColor:"#ff8c42",accessory:"headband",scene:"sunset"},
   traits:{happiness:88,empathy:78,warmth:85,humor:75,calmness:40,energy:92,confidence:85,curiosity:70,emotionIntensity:85},style:"energetic",role:"Never-give-up ninja hero"},
- {key:"hunter",icon:"⚔️",name:"Demon Hunter",desc:"Burgundy hair · checkered haori · sun earrings · kind & determined",
+ {key:"hunter",gender:"male",icon:"⚔️",name:"Demon Hunter",desc:"Burgundy hair · checkered haori · sun earrings · kind & determined",
   look:{hairStyle:"messy",hairColor:"#7a2e3a",eyeColor:"#e03131",outfit:"haori",outfitColor:"#1f6f4a",accessory:"sunearrings",scene:"garden"},
   traits:{happiness:68,empathy:95,warmth:92,humor:45,calmness:72,energy:62,confidence:70,curiosity:65,emotionIntensity:70},style:"gentle",role:"Kind-hearted demon hunter"},
- {key:"sister",icon:"🎀",name:"Gentle Sister",desc:"Long black hair · pink ribbon · kimono · soft & protective",
+ {key:"sister",gender:"female",icon:"🎀",name:"Gentle Sister",desc:"Long black hair · pink ribbon · kimono · soft & protective",
   look:{hairStyle:"long",hairColor:"#2b2340",eyeColor:"#ff9ec7",outfit:"kimono",outfitColor:"#ff7ab6",accessory:"ribbon",scene:"sakura"},
   traits:{happiness:62,empathy:92,warmth:90,humor:40,calmness:85,energy:38,confidence:55,curiosity:60,emotionIntensity:60},style:"gentle",role:"Soft, protective sister"},
- {key:"sorcerer",icon:"👁️",name:"Cursed Sorcerer",desc:"Pink spiky undercut · dark uniform, red hood · cheerful fighter",
+ {key:"sorcerer",gender:"male",icon:"👁️",name:"Cursed Sorcerer",desc:"Pink spiky undercut · dark uniform, red hood · cheerful fighter",
   look:{hairStyle:"undercut",hairColor:"#ff9ec7",eyeColor:"#5a3a2a",outfit:"uniform",outfitColor:"#343a40",accessory:"none",scene:"cyber"},
   traits:{happiness:82,empathy:88,warmth:84,humor:72,calmness:58,energy:85,confidence:78,curiosity:68,emotionIntensity:78},style:"cheerful",role:"Cheerful cursed-energy sorcerer"},
- {key:"strongest",icon:"🕶️",name:"The Strongest",desc:"White spiky hair · blindfold · dark uniform · playful & cocky",
+ {key:"strongest",gender:"male",icon:"🕶️",name:"The Strongest",desc:"White spiky hair · blindfold · dark uniform · playful & cocky",
   look:{hairStyle:"spiky",hairColor:"#e7f5ff",eyeColor:"#4dabf7",outfit:"uniform",outfitColor:"#2b2340",accessory:"blindfold",scene:"starry"},
   traits:{happiness:85,empathy:55,warmth:60,humor:88,calmness:80,energy:78,confidence:98,curiosity:72,emotionIntensity:72},style:"playful",role:"Playful, overpowered sorcerer"},
- {key:"shadow",icon:"🐺",name:"Shadow Summoner",desc:"Dark wild hair · dark uniform · quiet, loyal, serious",
+ {key:"shadow",gender:"male",icon:"🐺",name:"Shadow Summoner",desc:"Dark wild hair · dark uniform · quiet, loyal, serious",
   look:{hairStyle:"wild",hairColor:"#2b2340",eyeColor:"#2b2340",outfit:"uniform",outfitColor:"#343a40",accessory:"none",scene:"starry"},
   traits:{happiness:45,empathy:70,warmth:58,humor:30,calmness:82,energy:42,confidence:74,curiosity:62,emotionIntensity:48},style:"mysterious",role:"Quiet shadow summoner"},
- {key:"hoodie",icon:"💙",name:"Hoodie Girl",desc:"Long brown hair · violet eyes · blue hoodie · choker",
+ {key:"hoodie",gender:"female",icon:"💙",name:"Hoodie Girl",desc:"Long brown hair · violet eyes · blue hoodie · choker",
   look:{hairStyle:"long",hairColor:"#8a5a44",eyeColor:"#6a5acd",outfit:"hoodie",outfitColor:"#7fb2e5",accessory:"choker",scene:"starry"},
   traits:{happiness:70,empathy:88,warmth:85,humor:55,calmness:75,energy:50,confidence:55,curiosity:70,emotionIntensity:65},style:"gentle",role:"Gentle hoodie-wearing friend"}
 ];
@@ -1335,6 +1434,7 @@ function applyInspiration(key){
   if(ins.look)Object.assign(draft.look,ins.look);
   if(ins.traits)Object.assign(draft.traits,ins.traits);
   if(ins.style)draft.style=ins.style;
+  if(ins.gender)draft.gender=ins.gender;
   if(ins.role&&!draft.role)draft.role=ins.role;
   renderCreator();
   toast(ins.look?ins.icon+" "+ins.name+" style applied — now tweak it into YOUR character":"🌸 Original — design freely");
@@ -1388,6 +1488,9 @@ function renderCreator(){
     <p class="muted small">Give them a name and a little soul. They'll answer questions about themselves from what you write here.</p>
     <div class="two"><div><label>Name *</label><input id="f-name" value="${esc(d.name)}" placeholder="e.g. Nephis, Sakura, Arin…"></div>
     <div><label>Role / archetype</label><input id="f-role" value="${esc(d.role)}" placeholder="e.g. cheerful friend, tech mentor"></div></div>
+    <label>Voice gender</label>
+    <div class="chips" id="genderChips">${[["female","♀ Female voice"],["male","♂ Male voice"],["neutral","⚧ Neutral voice"]].map(g=>`<button type="button" class="chip ${d.gender===g[0]?"sel":""}" data-val="${g[0]}">${g[1]}</button>`).join("")}</div>
+    <p class="muted small" style="margin:6px 0 0">Sets speaking pitch and picks a matching device voice when available.</p>
     <label>Backstory</label><textarea id="f-backstory" rows="3" placeholder="Where are they from? What do they do? What makes them, them?">${esc(d.backstory)}</textarea>
     <div class="two"><div><label>Likes (comma separated)</label><input id="f-likes" value="${esc(d.likes)}" placeholder="tea, music, rain"></div>
     <div><label>Dislikes</label><input id="f-dislikes" value="${esc(d.dislikes)}" placeholder="noise, being ignored"></div></div>
@@ -1407,6 +1510,7 @@ function renderCreator(){
     inp.addEventListener("input",()=>{draft.look[inp.dataset.colorfield]=inp.value;
       $("previewStage").innerHTML=avatarSVG({...draft,name:draft.name||"Your character"},previewEmotion);});});
   const sc=$("styleChips"); if(sc)sc.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{draft.style=ch.dataset.val;renderCreator();});
+  const gc=$("genderChips"); if(gc)gc.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{if(draft._sync)draft._sync();draft.gender=ch.dataset.val;renderCreator();});
   document.querySelectorAll("#step-2 input[type=range]").forEach(r=>r.addEventListener("input",()=>{
     draft.traits[r.dataset.trait]=+r.value;$("tv-"+r.dataset.trait).textContent=r.value;}));
 }
@@ -1548,15 +1652,10 @@ async function sendChat(presetText){
   const isCrisis=/14416/.test(local.text);
   const mode=brainMode();
   if(mode!=="offline"&&!isCrisis){
-    if(mode==="smart"&&Date.now()<smartCooldownUntil){
-      await new Promise(r=>setTimeout(r,450+Math.random()*500));
-      if(!smartNoticeShown){smartNoticeShown=true;toast("🧠 Free smart brain is cooling down — offline replies for a bit. Add a free key in ⚙️ Settings for non-stop smart chat.");}
-    }else{
-      try{answer=await smartReply(c,DB.chats[c.id],mem);emotion=emotionFromText(answer);
-        const _u=usedSet(c.id); if(_u.has(answer))answer=answer.replace(/\s*[.!?]+\s*$/,"")+" — honestly. 💭"; _u.add(answer); lastReply[c.id]=answer;}
-      catch(e){answer=local.text;
-        if(!smartNoticeShown){smartNoticeShown=true;toast("🧠 Smart brain busy/unreachable — answered offline. It'll retry automatically.");}}
-    }
+    try{answer=await smartReply(c,DB.chats[c.id],mem);emotion=emotionFromText(answer);
+      const _u=usedSet(c.id); if(_u.has(answer))answer=answer.replace(/\s*[.!?]+\s*$/,"")+" — honestly. 💭"; _u.add(answer); lastReply[c.id]=answer;}
+    catch(e){answer=local.text;
+      if(!smartNoticeShown){smartNoticeShown=true;toast("🧠 Smart brain busy/unreachable — answered offline. It retries automatically next message.");}}
   }else{
     await new Promise(r=>setTimeout(r,550+Math.random()*650));
   }
@@ -1582,9 +1681,24 @@ function cleanForSpeech(t){return String(t||"")
   .replace(/\*[^*]*\*/g," ").replace(/https?:\/\/\S+/g," link ")
   .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu," ")
   .replace(/\s+/g," ").trim().slice(0,600);}
-function charPitch(c){const s=DB.settings;let p=+s.pitch||1.1;
-  if(c&&c.traits)p+=(c.traits.energy-55)/220+(c.traits.happiness-65)/340;
-  return clamp(p,.5,2);}
+function charGender(c){return c?inferGender(c):"neutral";}
+function charPitch(c){const s=DB.settings;
+  const base={female:1.16,male:0.82,neutral:1.0}[charGender(c)];
+  let p=base*((+s.pitch||1.1)/1.1);
+  if(c&&c.traits)p+=(c.traits.energy-55)/260+(c.traits.happiness-65)/400;
+  return clamp(p,.5,1.8);}
+const FEMALE_VOICE=/female|zira|heera|veena|priya|kalpana|samantha|karen|moira|tessa|fiona|serena|allison|ava|susan|catherine|joanna|salli|kendra|kimberly|amy|emma|nicole|google uk english female/i;
+const MALE_VOICE=/\bmale\b|david|daniel|alex|fred|ravi|prabhat|rishi|george|ryan|christopher|eric|guy|matthew|justin|joey|brian|russell|google uk english male/i;
+function pickWebVoice(voices,c){
+  const g=charGender(c), want=g==="female"?FEMALE_VOICE:g==="male"?MALE_VOICE:null;
+  const avoid=g==="female"?MALE_VOICE:g==="male"?FEMALE_VOICE:null;
+  return voices.find(v=>v.name===DB.settings.voiceName)
+    ||(want&&voices.find(v=>/en[-_]IN/i.test(v.lang)&&want.test(v.name)))
+    ||(want&&voices.find(v=>/^en/i.test(v.lang)&&want.test(v.name)))
+    ||voices.find(v=>/en[-_]IN/i.test(v.lang)&&!(avoid&&avoid.test(v.name)))
+    ||voices.find(v=>/^en/i.test(v.lang)&&!(avoid&&avoid.test(v.name)))
+    ||voices[0];
+}
 function charRate(c){const s=DB.settings;let r=+s.rate||1;
   if(c&&c.traits)r+=(c.traits.energy-55)/420;
   return clamp(r,.5,1.8);}
@@ -1597,17 +1711,13 @@ function speakText(text,c){
   const clean=cleanForSpeech(text); if(!clean)return;
   stopSpeaking(true);
   if(Voice.native){
-    try{window.AndroidVoice.speak(clean,charPitch(c),charRate(c),DB.settings.voiceName||"");setSpeaking(true);return;}
+    try{window.AndroidVoice.speak(clean,charPitch(c),charRate(c),DB.settings.voiceName||"",charGender(c));setSpeaking(true);return;}
     catch(e){/* fall through to web */}
   }
   if(!("speechSynthesis" in window)){toast("🔇 Voice replies aren't supported in this browser — try the Android app.");return;}
   const u=new SpeechSynthesisUtterance(clean);
   u.pitch=charPitch(c);u.rate=charRate(c);
-  const voices=speechSynthesis.getVoices();
-  const chosen=voices.find(v=>v.name===DB.settings.voiceName)
-    ||voices.find(v=>/en[-_]IN/i.test(v.lang)&&/female|zira|heera|veena|priya/i.test(v.name))
-    ||voices.find(v=>/^en/i.test(v.lang)&&/female|zira|samantha|google uk english female/i.test(v.name))
-    ||voices.find(v=>/^en/i.test(v.lang));
+  const chosen=pickWebVoice(speechSynthesis.getVoices(),c);
   if(chosen)u.voice=chosen;
   u.onstart=()=>setSpeaking(true);u.onend=()=>setSpeaking(false);u.onerror=()=>setSpeaking(false);
   speechSynthesis.speak(u);setSpeaking(true);
@@ -1736,7 +1846,7 @@ function openSettings(){
   <div class="chips"><button class="chip ${DB.theme==="dark"?"sel":""}" onclick="setTheme('dark')">🌙 Dark</button>
   <button class="chip ${DB.theme==="light"?"sel":""}" onclick="setTheme('light')">☀️ Light</button></div>
   <h3 style="margin-top:22px">🎙 Voice agent</h3>
-  <p class="small muted">Tap 🎙 in chat to speak to your character; with voice on, replies are spoken aloud and their mouth animates. Pitch also shifts a little with each character's energy &amp; happiness. Voice quality depends on your device's speech engine.</p>
+  <p class="small muted">Tap 🎙 in chat to speak to your character; with voice on, replies are spoken aloud and their mouth animates. Female characters speak higher, male characters lower, and a matching device voice is picked when available. Pitch also shifts a little with energy &amp; happiness. Voice quality depends on your device's speech engine.</p>
   <label class="switch"><input type="checkbox" id="s-voiceon" ${s.voiceOn?"checked":""}> 🔊 Voice replies</label>
   <label class="switch" style="margin-top:8px"><input type="checkbox" id="s-autospeak" ${s.autoSpeak?"checked":""}> Auto-speak every reply</label>
   <div class="sliderRow" style="margin-top:12px"><span>🎵 Pitch</span><input type="range" id="s-pitch" min="0.5" max="1.8" step="0.05" value="${s.pitch}"><b id="s-pitch-v">${(+s.pitch).toFixed(2)}</b></div>
@@ -1838,11 +1948,11 @@ const LOCATIONS=[
  {id:"pond",name:"🦆 Pond",x:800,y:210,w:300,h:150,roof:"",wall:"",act:"watching the pond",emoji:"🦆"}];
 const locById=id=>LOCATIONS.find(l=>l.id===id)||LOCATIONS[5];
 const TOWNFOLK=[
- {name:"Mika",role:"Town baker",style:"cheerful",traits:{warmth:92,humor:65,confidence:70,curiosity:55,calmness:60,happiness:88,empathy:80,energy:78,emotionIntensity:70},backstory:"Mika runs the little café bakery and remembers everyone's favourite order. She believes warm bread fixes most mornings.",likes:"baking, coffee, morning gossip, cinnamon",dislikes:"burnt toast, being late",knowledge:"baking, coffee, town news",greeting:"Morning! ☕ I'm Mika from the café. Hungry, or just here to talk?",look:{hairStyle:"bun",hairColor:"#a9744f",eyeColor:"#5a3a2a",skin:"#ffe3d3",outfit:"dress",outfitColor:"#e8a13c",accessory:"ribbon",scene:"garden"}},
- {name:"Theo",role:"Gardener & poet",style:"gentle",traits:{warmth:80,humor:50,confidence:55,curiosity:72,calmness:90,happiness:72,empathy:85,energy:42,emotionIntensity:55},backstory:"Theo tends the park and pond, writes tiny poems on seed packets, and talks to plants like old friends.",likes:"gardening, poetry, ponds, slow mornings",dislikes:"litter, rushing, harsh words",knowledge:"plants, seasons, poetry, patience",greeting:"Oh — hello. I'm Theo. Mind the flowers, and tell me how your day is growing.",look:{hairStyle:"messy",hairColor:"#4a7c59",eyeColor:"#2f6f4f",skin:"#ffd9bd",outfit:"sweater",outfitColor:"#5da271",accessory:"flower",scene:"garden"}},
- {name:"Luna",role:"Astronomer",style:"mysterious",traits:{warmth:60,humor:45,confidence:68,curiosity:95,calmness:82,happiness:65,empathy:70,energy:48,emotionIntensity:60},backstory:"Luna studies the stars from the library roof and keeps a notebook of constellations and dreams.",likes:"stars, telescopes, night walks, mysteries",dislikes:"cloudy nights, small talk about weather only",knowledge:"astronomy, dreams, constellations, books",greeting:"You came at a good hour. I'm Luna. The sky is about to tell a story — stay?",look:{hairStyle:"long",hairColor:"#3b4a8f",eyeColor:"#8b7bff",skin:"#fff0e6",outfit:"dress",outfitColor:"#3d348b",accessory:"starclip",scene:"starry"}},
- {name:"Jun",role:"Street musician",style:"energetic",traits:{warmth:85,humor:88,confidence:90,curiosity:66,calmness:40,happiness:90,empathy:72,energy:95,emotionIntensity:85},backstory:"Jun plays guitar at the plaza, collects songs from travellers, and can turn any mood into a chorus.",likes:"music, crowds, dancing, street food",dislikes:"silence for too long, broken strings",knowledge:"music, songs, performing, cheering crowds",greeting:"Hey hey! 🎸 Jun here — plaza's resident soundtrack. Request a song or a story?",look:{hairStyle:"spiky",hairColor:"#12b5a5",eyeColor:"#0b7285",skin:"#ffcf9f",outfit:"jacket",outfitColor:"#1098ad",accessory:"headphones",scene:"cyber"}},
- {name:"Priya",role:"Teacher & storyteller",style:"gentle",traits:{warmth:90,humor:60,confidence:78,curiosity:84,calmness:85,happiness:78,empathy:94,energy:58,emotionIntensity:62},backstory:"Priya teaches at the town school, runs the library story hour, and always has a book recommendation ready.",likes:"books, teaching, chai, good questions",dislikes:"giving up, unkindness",knowledge:"books, study tips, stories, learning",greeting:"Hello! I'm Priya 📚 Pull up a chair — what shall we learn or talk about today?",look:{hairStyle:"ponytail",hairColor:"#2b2340",eyeColor:"#5a3a2a",skin:"#f2c19b",outfit:"sweater",outfitColor:"#c2255c",accessory:"glasses",scene:"library"}}];
+ {name:"Mika",gender:"female",role:"Town baker",style:"cheerful",traits:{warmth:92,humor:65,confidence:70,curiosity:55,calmness:60,happiness:88,empathy:80,energy:78,emotionIntensity:70},backstory:"Mika runs the little café bakery and remembers everyone's favourite order. She believes warm bread fixes most mornings.",likes:"baking, coffee, morning gossip, cinnamon",dislikes:"burnt toast, being late",knowledge:"baking, coffee, town news",greeting:"Morning! ☕ I'm Mika from the café. Hungry, or just here to talk?",look:{hairStyle:"bun",hairColor:"#a9744f",eyeColor:"#5a3a2a",skin:"#ffe3d3",outfit:"dress",outfitColor:"#e8a13c",accessory:"ribbon",scene:"garden"}},
+ {name:"Theo",gender:"male",role:"Gardener & poet",style:"gentle",traits:{warmth:80,humor:50,confidence:55,curiosity:72,calmness:90,happiness:72,empathy:85,energy:42,emotionIntensity:55},backstory:"Theo tends the park and pond, writes tiny poems on seed packets, and talks to plants like old friends.",likes:"gardening, poetry, ponds, slow mornings",dislikes:"litter, rushing, harsh words",knowledge:"plants, seasons, poetry, patience",greeting:"Oh — hello. I'm Theo. Mind the flowers, and tell me how your day is growing.",look:{hairStyle:"messy",hairColor:"#4a7c59",eyeColor:"#2f6f4f",skin:"#ffd9bd",outfit:"sweater",outfitColor:"#5da271",accessory:"flower",scene:"garden"}},
+ {name:"Luna",gender:"female",role:"Astronomer",style:"mysterious",traits:{warmth:60,humor:45,confidence:68,curiosity:95,calmness:82,happiness:65,empathy:70,energy:48,emotionIntensity:60},backstory:"Luna studies the stars from the library roof and keeps a notebook of constellations and dreams.",likes:"stars, telescopes, night walks, mysteries",dislikes:"cloudy nights, small talk about weather only",knowledge:"astronomy, dreams, constellations, books",greeting:"You came at a good hour. I'm Luna. The sky is about to tell a story — stay?",look:{hairStyle:"long",hairColor:"#3b4a8f",eyeColor:"#8b7bff",skin:"#fff0e6",outfit:"dress",outfitColor:"#3d348b",accessory:"starclip",scene:"starry"}},
+ {name:"Jun",gender:"male",role:"Street musician",style:"energetic",traits:{warmth:85,humor:88,confidence:90,curiosity:66,calmness:40,happiness:90,empathy:72,energy:95,emotionIntensity:85},backstory:"Jun plays guitar at the plaza, collects songs from travellers, and can turn any mood into a chorus.",likes:"music, crowds, dancing, street food",dislikes:"silence for too long, broken strings",knowledge:"music, songs, performing, cheering crowds",greeting:"Hey hey! 🎸 Jun here — plaza's resident soundtrack. Request a song or a story?",look:{hairStyle:"spiky",hairColor:"#12b5a5",eyeColor:"#0b7285",skin:"#ffcf9f",outfit:"jacket",outfitColor:"#1098ad",accessory:"headphones",scene:"cyber"}},
+ {name:"Priya",gender:"female",role:"Teacher & storyteller",style:"gentle",traits:{warmth:90,humor:60,confidence:78,curiosity:84,calmness:85,happiness:78,empathy:94,energy:58,emotionIntensity:62},backstory:"Priya teaches at the town school, runs the library story hour, and always has a book recommendation ready.",likes:"books, teaching, chai, good questions",dislikes:"giving up, unkindness",knowledge:"books, study tips, stories, learning",greeting:"Hello! I'm Priya 📚 Pull up a chair — what shall we learn or talk about today?",look:{hairStyle:"ponytail",hairColor:"#2b2340",eyeColor:"#5a3a2a",skin:"#f2c19b",outfit:"sweater",outfitColor:"#c2255c",accessory:"glasses",scene:"library"}}];
 function ensureTownFolks(){
   let added=false;
   TOWNFOLK.forEach(p=>{ if(!DB.characters.some(c=>c.name===p.name)){ DB.characters.push(normalizeChar(Object.assign({id:uid(),preset:true},JSON.parse(JSON.stringify(p))))); added=true; }});
@@ -1934,7 +2044,7 @@ async function maybeSmartTownLine(a,b,prev,loc){
   townSmartAt=Date.now();
   try{
     const hist=[{from:"me",text:`(In NPC Town at the ${loc.name}, your friend ${b.c.name} says to you:) "${prev}" Reply as ${a.c.name} in 1-2 short natural sentences, in character.`}];
-    const txt=await Promise.race([smartReply(a.c,hist,memoryOf(a.id)),new Promise((_,rej)=>setTimeout(()=>rej(new Error("slow")),9000))]);
+    const txt=await Promise.race([smartReply(a.c,hist,memoryOf(a.id),{background:true}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("slow")),9000))]);
     return (txt&&txt.length<260)?txt:null;
   }catch(e){return null;}
 }

@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
     private float pendingPitch = 1.1f;
     private float pendingRate = 1.0f;
     private String pendingVoice = "";
+    private String pendingGender = "neutral";
 
     private SpeechRecognizer recognizer;
     private boolean listening = false;
@@ -104,13 +105,13 @@ public class MainActivity extends Activity {
                 if (pendingSpeakText != null) {
                     String text = pendingSpeakText;
                     pendingSpeakText = null;
-                    speakNow(text, pendingPitch, pendingRate, pendingVoice);
+                    speakNow(text, pendingPitch, pendingRate, pendingVoice, pendingGender);
                 }
             }
         });
     }
 
-    private void speakNow(final String text, float pitch, float rate, String voiceName) {
+    private void speakNow(final String text, float pitch, float rate, String voiceName, String gender) {
         runOnUiThread(() -> {
             if (tts == null) return;
             if (!ttsReady) {
@@ -118,18 +119,15 @@ public class MainActivity extends Activity {
                 pendingPitch = pitch;
                 pendingRate = rate;
                 pendingVoice = voiceName;
+                pendingGender = gender;
                 return;
             }
             try {
                 tts.setPitch(pitch);
                 tts.setSpeechRate(rate);
-                if (voiceName != null && !voiceName.isEmpty() && Build.VERSION.SDK_INT >= 21) {
-                    Set<Voice> voices = tts.getVoices();
-                    if (voices != null) {
-                        for (Voice v : voices) {
-                            if (v.getName().equals(voiceName)) { tts.setVoice(v); break; }
-                        }
-                    }
+                if (Build.VERSION.SDK_INT >= 21) {
+                    Voice chosen = pickVoice(voiceName, gender);
+                    if (chosen != null) tts.setVoice(chosen);
                 }
                 Bundle params = new Bundle();
                 params.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, "npc-reply");
@@ -138,6 +136,47 @@ public class MainActivity extends Activity {
                 jsCallback("onSpeakDone", null);
             }
         });
+    }
+
+    /** Pick explicit voice, else a gender-matching English voice if the engine has one. */
+    private Voice pickVoice(String voiceName, String gender) {
+        try {
+            Set<Voice> voices = tts.getVoices();
+            if (voices == null) return null;
+            if (voiceName != null && !voiceName.isEmpty()) {
+                for (Voice v : voices) if (v.getName().equals(voiceName)) return v;
+            }
+            if (gender == null || gender.equals("neutral")) return null;
+            boolean wantFemale = gender.equals("female");
+            Voice best = null; int bestScore = -1;
+            for (Voice v : voices) {
+                String name = v.getName() == null ? "" : v.getName().toLowerCase(Locale.US);
+                String feats = "";
+                try { if (v.getFeatures() != null) feats = v.getFeatures().toString().toLowerCase(Locale.US); } catch (Exception ignored) {}
+                String hay = name + " " + feats;
+                boolean female = hay.contains("female") || hay.contains("zira") || hay.contains("heera")
+                        || hay.contains("veena") || hay.contains("priya") || hay.contains("kalpana")
+                        || hay.contains("-ene-") || hay.contains("-sfg-") || hay.contains("-tpf-")
+                        || hay.contains("-afs-") || hay.contains("samantha") || hay.contains("karen");
+                boolean male = !female && (hay.contains("male") || hay.contains("david") || hay.contains("daniel")
+                        || hay.contains("ravi") || hay.contains("prabhat") || hay.contains("rishi")
+                        || hay.contains("-enc-") || hay.contains("-iom-") || hay.contains("-tpc-")
+                        || hay.contains("-ahc-") || hay.contains("george") || hay.contains("ryan"));
+                if (wantFemale ? !female : !male) continue;
+                int score = 0;
+                if (v.getLocale() != null) {
+                    String tag = v.getLocale().toLanguageTag().toLowerCase(Locale.US);
+                    if (tag.startsWith("en-in")) score += 40;
+                    else if (tag.startsWith("en")) score += 25;
+                }
+                if (name.contains("local")) score += 5;
+                try { score += Math.max(0, 5 - v.getLatency() / 200); } catch (Exception ignored) {}
+                if (score > bestScore) { bestScore = score; best = v; }
+            }
+            return best;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /* ---------------- Speech recognition ---------------- */
@@ -232,7 +271,12 @@ public class MainActivity extends Activity {
     public class VoiceBridge {
         @JavascriptInterface
         public void speak(String text, double pitch, double rate, String voiceName) {
-            speakNow(text, (float) pitch, (float) rate, voiceName);
+            speakNow(text, (float) pitch, (float) rate, voiceName, "neutral");
+        }
+
+        @JavascriptInterface
+        public void speak(String text, double pitch, double rate, String voiceName, String gender) {
+            speakNow(text, (float) pitch, (float) rate, voiceName, gender);
         }
 
         @JavascriptInterface
